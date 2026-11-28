@@ -9,3 +9,4 @@ __pycache__
 # резервные копии базы клиентов из меню ⋯ — персональные данные
 rawlick-crm-*.json
 .claude/
+.shortcut-token

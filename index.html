@@ -95,17 +95,18 @@ form .row{display:flex;gap:8px;margin-top:6px}
 <dialog id="dlg"><form id="form" method="dialog"></form></dialog>
 <input type="file" id="importFile" accept=".json" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<datalist id="kinds"><option>Портрет</option><option>Love story</option><option>Семейная</option><option>Детская</option><option>Беременность</option><option>Контент для бизнеса</option><option>Интерьер / предметка</option><option>Мероприятие / репортаж</option><option>Турнир</option><option>Свадьба</option></datalist>
-
 <script>
 // ===== Справочники системы =====
-// Категории заказчиков: частные + 5 видов бизнеса. «Повторный» и «по сертификату» — не категория, а вычисляемые признаки.
-const TYPES = ['Частный', 'Казино', 'Ресторан', 'Отель', 'Мероприятие', 'Организатор'];
+// Справочники продублированы в supabase/functions/crm-voice/core.ts (голосовые заявки) — меняй в обоих местах.
+// Категория — у каждой съёмки (у одного клиента может быть и Love story, и Семейная).
+// «Новый / повторный» у клиента не выбирается, а считается по числу съёмок.
+const CATEGORIES = ['Индивидуальная женская', 'Индивидуальная мужская', 'Love story', 'Семейная', 'Мероприятие', 'Интерьер', 'Сертификат'];
 const SOURCES = ['Instagram', 'WhatsApp', 'Telegram', 'Сарафан', 'Сертификат', 'Другое'];
+// Какое поле контакта открывается при выборе источника
+const SOURCE_FIELD = { Instagram: 'ig', WhatsApp: 'wa', Telegram: 'tg', 'Сарафан': 'referrer' };
 // Воронка заказа: от первого сообщения до сдачи фото
 const STAGES = ['Заявка', 'Договорились', 'Предоплата', 'Отснято', 'Обработка', 'Сдано'];
 const CUR = '₾';            // валюта цен
-const DELIVERY_DAYS = 7;    // срок сдачи фото после съёмки
 const REMIND_DAYS = 180;    // через сколько дней без съёмок напомнить клиенту о себе
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
@@ -173,7 +174,6 @@ function fmtDate(s) { if (!s) return '—'; const [y, m, d] = s.split('-'); retu
 const money = n => (+n || 0).toLocaleString('ru-RU') + ' ' + CUR;
 const client = id => db.clients.find(c => c.id === id) || { name: '(клиент удалён)' };
 const ordersOf = id => db.orders.filter(o => o.clientId === id);
-const isBiz = c => c.type && c.type !== 'Частный';
 const isRepeat = c => ordersOf(c.id).length >= 2;
 const lastShoot = c => ordersOf(c.id).map(o => o.date).filter(Boolean).sort().pop();
 
@@ -185,25 +185,26 @@ function contactLinks(c) {
   return `<span class="links">${out.join('')}</span>`;
 }
 function clientTags(c) {
-  return `<span class="tag ${isBiz(c) ? 'biz' : ''}">${esc(c.type)}</span>` +
-    (isRepeat(c) ? '<span class="tag rep">повторный</span>' : '') +
+  return (isRepeat(c) ? '<span class="tag rep">повторный</span>' : '<span class="tag">новый</span>') +
     (c.source ? `<span class="tag">${esc(c.source)}</span>` : '');
 }
 
 // ===== Формы =====
-// Поле: [ключ, подпись, тип, опции]; тип 'sep' — заголовок-разделитель
+// Поле: [ключ, подпись, тип, опции]; тип 'sep' — заголовок-разделитель.
+// Поля ig / wa / tg / referrer показываются по выбранному источнику (SOURCE_FIELD), см. openForm.
+// Тип 'datetime' — одно поле «дата и время», хранится как date + time.
 const F = {
   client: () => [
-    ['name', 'Имя / название', 'text'], ['type', 'Категория', 'select', TYPES],
-    ['company', 'Компания, контактное лицо', 'text'], ['source', 'Откуда пришёл', 'select', SOURCES],
-    ['referrer', 'Кто посоветовал (сарафан)', 'text'], ['ig', 'Instagram ник', 'text'],
-    ['wa', 'WhatsApp номер', 'tel'], ['tg', 'Telegram ник', 'text'],
-    ['birthday', 'День рождения', 'date'], ['notes', 'Заметки (что любит, пожелания)', 'textarea'],
+    ['name', 'Имя', 'text'], ['source', 'Откуда пришёл', 'select', SOURCES],
+    ['ig', 'Instagram ник', 'text'], ['wa', 'WhatsApp номер', 'tel'], ['tg', 'Telegram ник', 'text'],
+    ['referrer', 'Кто посоветовал', 'text'],
+    ['company', 'Компания, контактное лицо', 'text'], ['birthday', 'День рождения', 'date'],
+    ['notes', 'Заметки (что любит, пожелания)', 'textarea'],
   ],
   order: () => [
     ['clientId', 'Клиент', 'select', db.clients.map(c => [c.id, c.name])],
-    ['kind', 'Тип съёмки', 'text', 'kinds'], ['stage', 'Этап', 'select', STAGES],
-    ['date', 'Дата', 'date'], ['time', 'Время', 'time'], ['place', 'Локация', 'text'],
+    ['category', 'Категория', 'select', CATEGORIES], ['stage', 'Этап', 'select', STAGES],
+    ['date', 'Дата и время', 'datetime'], ['place', 'Локация', 'text'],
     ['price', `Цена, ${CUR}`, 'number'], ['paid', `Оплачено, ${CUR}`, 'number'],
     ['cert', 'Номер сертификата (если по нему)', 'text'], ['notes', 'Заметки', 'textarea'],
   ],
@@ -218,7 +219,7 @@ const F = {
 F.lead = () => [
   ['clientId', 'Клиент', 'select', [['', '— новый клиент —'], ...db.clients.map(c => [c.id, c.name])]],
   ['sep', 'Новый клиент (если не выбран выше)'],
-  ...F.client().filter(f => ['name', 'type', 'source', 'referrer', 'ig', 'wa', 'tg'].includes(f[0])),
+  ...F.client().filter(f => ['name', 'source', 'ig', 'wa', 'tg', 'referrer'].includes(f[0])),
   ['sep', 'Съёмка'],
   ...F.order().filter(f => !['clientId', 'stage', 'notes'].includes(f[0])),
   ['notes', 'Что хочет клиент', 'textarea'],
@@ -229,24 +230,37 @@ function openForm(title, fields, obj, onSave, onDel) {
   f.innerHTML = `<h2>${esc(title)}</h2>` + fields.map(([k, label, type = 'text', opt]) => {
     if (k === 'sep') return `<div class="sep">${esc(label)}</div>`;
     const v = esc(obj[k]);
+    const contact = Object.values(SOURCE_FIELD).includes(k) ? ` data-contact="${k}"` : '';
     let input;
-    if (type === 'select') input = `<select name="${k}">${opt.map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${val === obj[k] ? ' selected' : ''}>${esc(txt)}</option>`; }).join('')}</select>`;
+    if (type === 'datetime') input = `<input name="${k}" type="datetime-local" value="${obj.date ? esc(obj.date) + 'T' + esc(obj.time || '00:00') : ''}">`;
+    else if (type === 'select') input = `<select name="${k}">${opt.map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${val === obj[k] ? ' selected' : ''}>${esc(txt)}</option>`; }).join('')}</select>`;
     else if (type === 'textarea') input = `<textarea name="${k}" rows="3">${v}</textarea>`;
     else input = `<input name="${k}" type="${type}" value="${v}"${type === 'number' ? ' min="0" step="any"' : ''}${opt ? ` list="${opt}"` : ''}>`;
-    return `<label class="${type === 'textarea' ? 'wide' : ''}">${esc(label)}${input}</label>`;
+    return `<label class="${type === 'textarea' ? 'wide' : ''}"${contact}>${esc(label)}${input}</label>`;
   }).join('') + `<div class="row">${onDel ? '<button type="button" class="danger" id="fDel">Удалить</button>' : ''}<span style="flex:1"></span><button type="button" id="fCancel">Отмена</button><button class="primary">Сохранить</button></div>`;
   $('#fCancel').onclick = () => $('#dlg').close();
   if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить безвозвратно?')) { onDel(); save(); $('#dlg').close(); render(); } };
+  // Выбрали соцсеть — открывается её поле; уже заполненные контакты видны всегда
+  const src = f.elements.source;
+  if (src) {
+    const sync = () => f.querySelectorAll('[data-contact]').forEach(l => { l.hidden = SOURCE_FIELD[src.value] !== l.dataset.contact && !l.querySelector('input').value; });
+    src.onchange = sync; sync();
+  }
   f.onsubmit = e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(f));
+    // «Дата и время» одним полем → date + time; 00:00 значит «время не указано»
+    if (f.querySelector('input[type=datetime-local][name=date]')) {
+      const [d = '', t = ''] = (data.date || '').split('T');
+      data.date = d; data.time = t === '00:00' ? '' : t;
+    }
     if (onSave(data) === false) return; // валидация не прошла — форму не закрываем
     save(); $('#dlg').close(); render();
   };
   $('#dlg').showModal();
 }
 
-function editClient(c = { type: 'Частный', source: 'Instagram' }) {
+function editClient(c = { source: 'Instagram' }) {
   const isNew = !c.id;
   openForm(isNew ? 'Новый клиент' : c.name, F.client(), c, d => {
     if (!d.name.trim()) return alert('Укажите имя'), false;
@@ -260,17 +274,17 @@ function editClient(c = { type: 'Частный', source: 'Instagram' }) {
 }
 function editOrder(o) {
   if (!db.clients.length) return newLead();
-  openForm(o.kind || 'Заказ', F.order(), o, d => { Object.assign(o, d); }, () => { db.orders = db.orders.filter(x => x !== o); });
+  openForm(o.category || 'Съёмка', F.order(), o, d => { Object.assign(o, d); }, () => { db.orders = db.orders.filter(x => x !== o); });
 }
 function newLead() {
-  openForm('Новая заявка', F.lead(), { type: 'Частный', source: 'Instagram' }, d => {
+  openForm('Новая заявка', F.lead(), { source: 'Instagram' }, d => {
     let cid = d.clientId;
     if (!cid) {
       if (!d.name.trim()) return alert('Выберите клиента или впишите имя нового'), false;
       cid = uid();
-      db.clients.push({ id: cid, created: day(), name: d.name, type: d.type, source: d.source, referrer: d.referrer, ig: d.ig, wa: d.wa, tg: d.tg, notes: '' });
+      db.clients.push({ id: cid, created: day(), name: d.name, source: d.source, referrer: d.referrer, ig: d.ig, wa: d.wa, tg: d.tg, notes: '' });
     }
-    db.orders.push({ id: uid(), clientId: cid, stage: 'Заявка', kind: d.kind, date: d.date, time: d.time, place: d.place, price: d.price, paid: d.paid, cert: d.cert, notes: d.notes, created: day() });
+    db.orders.push({ id: uid(), clientId: cid, stage: 'Заявка', category: d.category, date: d.date, time: d.time, place: d.place, price: d.price, paid: d.paid, cert: d.cert, notes: d.notes, created: day() });
   });
 }
 function editCert(c = { status: 'Активен', sold: day(), expires: day(180) }) {
@@ -288,7 +302,7 @@ const TABS = { home: 'Ближайшие', board: 'Воронка', clients: 'К
 
 function orderLine(o, extra = '') {
   const c = client(o.clientId);
-  return `<div class="item" data-order="${o.id}"><b>${esc(c.name)}</b> <span class="tag ${isBiz(c) ? 'biz' : ''}">${esc(c.type)}</span>${extra}<div class="mut">${fmtDate(o.date)} ${esc(o.time || '')} · ${esc(o.kind || '')} ${o.place ? '· ' + esc(o.place) : ''}</div></div>`;
+  return `<div class="item" data-order="${o.id}"><b>${esc(c.name)}</b> ${o.category ? `<span class="tag">${esc(o.category)}</span>` : ''}${extra}<div class="mut">${fmtDate(o.date)} ${esc(o.time || '')}${o.place ? ' · ' + esc(o.place) : ''}</div></div>`;
 }
 const list = (items, empty) => items.length ? items.join('') : `<div class="empty">${empty}</div>`;
 
@@ -296,18 +310,10 @@ const VIEWS = {
   home() {
     const t = day();
     const upcoming = db.orders.filter(o => o.date >= t && o.stage !== 'Сдано').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-    const leads = db.orders.filter(o => o.stage === 'Заявка' || o.stage === 'Договорились');
-    const toDeliver = db.orders.filter(o => ['Отснято', 'Обработка'].includes(o.stage));
-    const debts = db.orders.filter(o => (+o.price || 0) > (+o.paid || 0) && ['Отснято', 'Обработка', 'Сдано'].includes(o.stage));
-    const certs = db.certs.filter(c => c.status === 'Активен' && c.expires && daysBetween(t, c.expires) <= 30);
     const remind = db.clients.filter(c => { const l = lastShoot(c); return l && l < t && daysBetween(l, t) >= REMIND_DAYS && !ordersOf(c.id).some(o => o.date >= t); });
     const bdays = db.clients.filter(c => c.birthday && (() => { let d = t.slice(0, 4) + c.birthday.slice(4); if (d < t) d = (+t.slice(0, 4) + 1) + c.birthday.slice(4); return daysBetween(t, d) <= 14; })());
     return `<div class="grid">
       <div class="card"><h3>Съёмки впереди · ${upcoming.length}</h3>${list(upcoming.map(o => orderLine(o, o.date === t ? ' <span class="tag warn">сегодня</span>' : '')), 'Пока ничего не запланировано')}</div>
-      <div class="card"><h3>Ждут ответа · ${leads.length}</h3>${list(leads.map(o => orderLine(o, ` <span class="tag">${o.stage}</span>`)), 'Все заявки обработаны')}</div>
-      <div class="card"><h3>Сдать фото · ${toDeliver.length}</h3>${list(toDeliver.map(o => { const late = o.date && daysBetween(o.date, t) > DELIVERY_DAYS; return orderLine(o, late ? ` <span class="tag warn">просрочено</span>` : ''); }), 'Всё сдано')}</div>
-      <div class="card"><h3>Доплаты · ${debts.length}</h3>${list(debts.map(o => orderLine(o, ` <span class="tag warn">${money(o.price - (o.paid || 0))}</span>`)), 'Долгов нет')}</div>
-      <div class="card"><h3>Сертификаты сгорают · ${certs.length}</h3>${list(certs.map(c => `<div class="item" data-cert="${c.id}"><b>№ ${esc(c.code)}</b> — ${esc(c.recipient || c.buyer)}<div class="mut">до ${fmtDate(c.expires)} · ${money(c.amount)} · напишите получателю</div></div>`), 'Ближайший месяц спокойно')}</div>
       <div class="card"><h3>Пора напомнить о себе · ${remind.length + bdays.length}</h3>${list([
         ...bdays.map(c => `<div class="item" data-client="${c.id}"><b>${esc(c.name)}</b> <span class="tag warn">день рождения ${fmtDate(c.birthday).slice(0, 5)}</span><div class="mut">повод предложить сертификат или съёмку</div></div>`),
         ...remind.map(c => `<div class="item" data-client="${c.id}"><b>${esc(c.name)}</b> ${clientTags(c)}<div class="mut">последняя съёмка ${fmtDate(lastShoot(c))} · ${contactLinks(c)}</div></div>`)], 'Никого')}</div>
@@ -316,14 +322,15 @@ const VIEWS = {
   board() {
     return `<div class="board">${STAGES.map(s => {
       const os = db.orders.filter(o => o.stage === s).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      return `<div class="col"><h4>${s} · ${os.length}</h4>${os.map(o => { const c = client(o.clientId); return `<div class="card" data-order="${o.id}"><b>${esc(c.name)}</b><div class="mut">${esc(o.kind || '')} · ${fmtDate(o.date)}</div><div class="mut">${money(o.price)}${(+o.price || 0) > (+o.paid || 0) ? ' · оплачено ' + money(o.paid) : ''}</div><select data-stage="${o.id}">${STAGES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div>`;
+      return `<div class="col"><h4>${s} · ${os.length}</h4>${os.map(o => { const c = client(o.clientId); return `<div class="card" data-order="${o.id}"><b>${esc(c.name)}</b><div class="mut">${esc(o.category || '')} · ${fmtDate(o.date)} ${esc(o.time || '')}</div><div class="mut">${money(o.price)}${(+o.price || 0) > (+o.paid || 0) ? ' · оплачено ' + money(o.paid) : ''}</div><select data-stage="${o.id}">${STAGES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div>`;
     }).join('')}</div>`;
   },
   clients() {
-    const chips = ['Все', 'Частный', 'Бизнес', ...TYPES.slice(1), 'Повторные', 'Сарафан'];
+    const chips = ['Все', 'Новые', 'Повторные', ...CATEGORIES, 'Сарафан'];
     const q = query.toLowerCase();
     const rows = db.clients.filter(c =>
-      (filter === 'Все' || c.type === filter || (filter === 'Бизнес' && isBiz(c)) || (filter === 'Повторные' && isRepeat(c)) || (filter === 'Сарафан' && c.source === 'Сарафан')) &&
+      (filter === 'Все' || (filter === 'Новые' && !isRepeat(c)) || (filter === 'Повторные' && isRepeat(c)) || (filter === 'Сарафан' && c.source === 'Сарафан') ||
+        ordersOf(c.id).some(o => o.category === filter)) &&
       (!q || [c.name, c.company, c.ig, c.tg, c.wa, c.notes].join(' ').toLowerCase().includes(q))
     ).sort((a, b) => (lastShoot(b) || '').localeCompare(lastShoot(a) || ''));
     return `<div class="toolbar">${chips.map(c => `<button class="chip ${c === filter ? 'on' : ''}" data-filter="${c}">${c}</button>`).join('')}
@@ -350,7 +357,7 @@ const VIEWS = {
       <div class="card"><h3>Получено всего</h3><div class="big">${money(total)}</div></div>
       <div class="card"><h3>Клиентов</h3><div class="big">${db.clients.length}</div><div class="mut">повторных ${repeatShare}%</div></div>
       <div class="card"><h3>Сертификаты проданы на</h3><div class="big">${money(certSold)}</div></div></div>
-      <div class="grid">${table('Откуда приходят', group(SOURCES, c => c.source))}${table('Категории', group(TYPES, c => c.type))}${table('По месяцам (по дате съёмки)', byMonth)}</div>`;
+      <div class="grid">${table('Откуда приходят', group(SOURCES, c => c.source))}${table('Категории', CATEGORIES.map(k => { const os = db.orders.filter(o => o.category === k); return [k, new Set(os.map(o => o.clientId)).size, os.length, paidOf(os)]; }))}${table('По месяцам (по дате съёмки)', byMonth)}</div>`;
   },
 };
 
