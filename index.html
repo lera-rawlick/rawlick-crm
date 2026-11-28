@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAWLICK CRM</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CRM">
+<meta name="theme-color" content="#b5533c">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f6f4f1;--card:#fff;--ink:#1d1b19;--mut:#7a746d;--line:#e6e1da;--acc:#b5533c;--ok:#3d7a57;--warn:#c58a1b;--soft:#f1ece6}
+@media (prefers-color-scheme:dark){:root{--bg:#141312;--card:#1e1c1a;--ink:#eee9e3;--mut:#9a938b;--line:#33302c;--acc:#e07a5f;--ok:#6fbf8f;--warn:#e0b04a;--soft:#272421}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
+header h1{font-size:17px;letter-spacing:.08em;margin:0 12px 0 0}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{background:none;border:0;padding:7px 11px;border-radius:8px;color:var(--mut);cursor:pointer;font:inherit}
+nav button.on{background:var(--soft);color:var(--ink);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:16px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.danger{color:var(--acc)}
+button.small{padding:3px 8px;font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.item{padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.item:first-of-type{border-top:0}
+.item b{font-weight:600}
+.mut{color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mut);margin-right:4px}
+.tag.biz{color:var(--acc)} .tag.rep{color:var(--ok)} .tag.warn{color:var(--warn)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border-radius:99px;padding:4px 11px;font-size:13px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:inherit;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.toolbar input{width:220px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--soft);border-radius:12px;padding:8px;min-height:120px}
+.col h4{margin:2px 4px 8px;font-size:13px;color:var(--mut)}
+.col .card{margin-bottom:8px;padding:9px 10px;cursor:pointer}
+.col select{margin-top:6px;padding:3px 6px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;border-top:0;background:var(--soft)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+.links a{color:var(--acc);text-decoration:none;margin-right:8px;font-size:13px}
+.bar{height:6px;background:var(--acc);border-radius:3px;opacity:.75}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:0}
+dialog::backdrop{background:#0006}
+form{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+form h2{grid-column:1/-1;margin:0 0 4px;font-size:18px}
+form label{font-size:12px;color:var(--mut);display:grid;gap:3px}
+form label.wide,form .row,form .sep{grid-column:1/-1}
+form .sep{border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+form .row{display:flex;gap:8px;margin-top:6px}
+.empty{color:var(--mut);font-size:14px;padding:6px 0}
+.big{font-size:24px;font-weight:700}
+.login{grid-template-columns:1fr;max-width:360px;margin:14vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+#status{color:var(--warn);font-size:13px;cursor:pointer}
+@media (max-width:600px){
+  form{grid-template-columns:1fr}.toolbar input{width:100%}
+  header h1{flex:1} /* логотип и кнопки в первой строке, вкладки — второй строкой с прокруткой */
+  nav{order:5;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}
+  nav button{white-space:nowrap}
+  input,select,textarea{font-size:16px} /* меньше 16px — iPhone приближает страницу при касании поля */
+  .clients-table th:nth-child(n+4),.clients-table td:nth-child(n+4){display:none}
+  .login{margin:8vh 16px 0}
+}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <form id="loginForm" class="login">
+    <h2>RAWLICK CRM</h2>
+    <label>Почта<input name="email" type="email" autocomplete="username" required></label>
+    <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Войти</button>
+    <div id="loginMsg" class="mut"></div>
+  </form>
+</section>
+<header hidden>
+  <h1>RAWLICK CRM</h1>
+  <nav id="nav"></nav>
+  <span id="status" data-act="retry"></span>
+  <button class="primary" data-act="new-lead">+ Заявка</button>
+  <button data-act="menu" title="Данные">⋯</button>
+</header>
+<main id="main" hidden></main>
+<dialog id="dlg"><form id="form" method="dialog"></form></dialog>
+<input type="file" id="importFile" accept=".json" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<datalist id="kinds"><option>Портрет</option><option>Love story</option><option>Семейная</option><option>Детская</option><option>Беременность</option><option>Контент для бизнеса</option><option>Интерьер / предметка</option><option>Мероприятие / репортаж</option><option>Турнир</option><option>Свадьба</option></datalist>
+
+<script>
+// ===== Справочники системы =====
+// Категории заказчиков: частные + 5 видов бизнеса. «Повторный» и «по сертификату» — не категория, а вычисляемые признаки.
+const TYPES = ['Частный', 'Казино', 'Ресторан', 'Отель', 'Мероприятие', 'Организатор'];
+const SOURCES = ['Instagram', 'WhatsApp', 'Telegram', 'Сарафан', 'Сертификат', 'Другое'];
+// Воронка заказа: от первого сообщения до сдачи фото
+const STAGES = ['Заявка', 'Договорились', 'Предоплата', 'Отснято', 'Обработка', 'Сдано'];
+const CUR = '₾';            // валюта цен
+const DELIVERY_DAYS = 7;    // срок сдачи фото после съёмки
+const REMIND_DAYS = 180;    // через сколько дней без съёмок напомнить клиенту о себе
+const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
+
+// ===== Подключение к базе (Supabase) =====
+// Оба значения публичные: Project Settings → API Keys (Project URL — на главной проекта). Данные защищает вход по паролю + Row Level Security (см. supabase.sql), а не секретность ключа.
+const SUPABASE_URL = 'https://uevlqwiztuslltqbhxiu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_TlVXu12GnWT6ys8j35RMtw_xNo5SdwV'; // publishable-ключ (замена anon)
+const sb = window.supabase && !SUPABASE_URL.startsWith('YOUR-') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+// ===== Хранилище =====
+// Вся база — один JSON в строке crm_state текущего пользователя. version защищает от перезаписи чужих изменений:
+// сохраняем только если с момента загрузки никто (другое устройство) строку не менял.
+let db = null, version = 0, dirty = false, saving = Promise.resolve();
+const cacheLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+
+async function load() {
+  const { data, error } = await sb.from('crm_state').select('data, version').maybeSingle();
+  if (error) throw error;
+  if (data) { db = data.data; version = data.version; cacheLocal(); return; }
+  // Первый вход: переносим в облако то, что накопилось в этом браузере, без примеров
+  let local = null; try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  db = { clients: [], orders: [], certs: [] };
+  if (local && Array.isArray(local.clients)) for (const k in db) db[k] = (local[k] || []).filter(x => !x.demo);
+  const ins = await sb.from('crm_state').insert({ data: db }).select('version').single();
+  if (ins.error) throw ins.error;
+  version = ins.data.version; cacheLocal();
+}
+
+// Сохранения идут строго по очереди, чтобы не обогнать друг друга
+function save() { dirty = true; cacheLocal(); saving = saving.then(push); return saving; }
+async function push() {
+  if (!dirty) return;
+  try {
+    const { data, error } = await sb.from('crm_state')
+      .update({ data: db, version: version + 1, updated_at: new Date().toISOString() })
+      .eq('version', version).select('version');
+    if (error) throw error;
+    if (!data.length) return await conflict(); // await — чтобы ошибку сети поймал catch ниже
+    version = data[0].version; dirty = false; $('#status').textContent = '';
+  } catch (e) {
+    // Изменения остаются в памяти и в localStorage; уйдут со следующим сохранением или по нажатию на статус
+    $('#status').textContent = '⚠ не сохранено — нажмите, чтобы повторить';
+    console.error('save failed', e);
+  }
+}
+// Пока мы работали, строку поменяли на другом устройстве: решает пользователь, молча ничего не теряем
+async function conflict() {
+  const fresh = await sb.from('crm_state').select('data, version').single();
+  if (fresh.error) throw fresh.error;
+  if (confirm('Пока вы работали, данные изменились на другом устройстве.\n\nОК — сохранить версию с этого устройства (изменения с другого пропадут)\nОтмена — загрузить свежие (пропадут несохранённые изменения здесь)')) {
+    version = fresh.data.version; return push();
+  }
+  db = fresh.data.data; version = fresh.data.version; dirty = false; cacheLocal();
+  $('#status').textContent = ''; render();
+}
+
+// ===== Утилиты =====
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Дата YYYY-MM-DD по местному времени (toISOString дал бы UTC и сдвиг дня утром)
+function day(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+function fmtDate(s) { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${d}.${m}` + (y !== day().slice(0, 4) ? '.' + y.slice(2) : ''); }
+const money = n => (+n || 0).toLocaleString('ru-RU') + ' ' + CUR;
+const client = id => db.clients.find(c => c.id === id) || { name: '(клиент удалён)' };
+const ordersOf = id => db.orders.filter(o => o.clientId === id);
+const isBiz = c => c.type && c.type !== 'Частный';
+const isRepeat = c => ordersOf(c.id).length >= 2;
+const lastShoot = c => ordersOf(c.id).map(o => o.date).filter(Boolean).sort().pop();
+
+function contactLinks(c) {
+  const out = [];
+  if (c.ig) out.push(`<a target="_blank" href="https://instagram.com/${encodeURIComponent(c.ig.replace(/^@/, ''))}">Instagram</a>`);
+  if (c.wa) out.push(`<a target="_blank" href="https://wa.me/${c.wa.replace(/\D/g, '')}">WhatsApp</a>`);
+  if (c.tg) out.push(`<a target="_blank" href="https://t.me/${encodeURIComponent(c.tg.replace(/^@/, ''))}">Telegram</a>`);
+  return `<span class="links">${out.join('')}</span>`;
+}
+function clientTags(c) {
+  return `<span class="tag ${isBiz(c) ? 'biz' : ''}">${esc(c.type)}</span>` +
+    (isRepeat(c) ? '<span class="tag rep">повторный</span>' : '') +
+    (c.source ? `<span class="tag">${esc(c.source)}</span>` : '');
+}
+
+// ===== Формы =====
+// Поле: [ключ, подпись, тип, опции]; тип 'sep' — заголовок-разделитель
+const F = {
+  client: () => [
+    ['name', 'Имя / название', 'text'], ['type', 'Категория', 'select', TYPES],
+    ['company', 'Компания, контактное лицо', 'text'], ['source', 'Откуда пришёл', 'select', SOURCES],
+    ['referrer', 'Кто посоветовал (сарафан)', 'text'], ['ig', 'Instagram ник', 'text'],
+    ['wa', 'WhatsApp номер', 'tel'], ['tg', 'Telegram ник', 'text'],
+    ['birthday', 'День рождения', 'date'], ['notes', 'Заметки (что любит, пожелания)', 'textarea'],
+  ],
+  order: () => [
+    ['clientId', 'Клиент', 'select', db.clients.map(c => [c.id, c.name])],
+    ['kind', 'Тип съёмки', 'text', 'kinds'], ['stage', 'Этап', 'select', STAGES],
+    ['date', 'Дата', 'date'], ['time', 'Время', 'time'], ['place', 'Локация', 'text'],
+    ['price', `Цена, ${CUR}`, 'number'], ['paid', `Оплачено, ${CUR}`, 'number'],
+    ['cert', 'Номер сертификата (если по нему)', 'text'], ['notes', 'Заметки', 'textarea'],
+  ],
+  cert: () => [
+    ['code', 'Номер', 'text'], ['amount', `Номинал, ${CUR}`, 'number'],
+    ['buyer', 'Кто купил', 'text'], ['recipient', 'Кому подарили', 'text'],
+    ['sold', 'Дата продажи', 'date'], ['expires', 'Действует до', 'date'],
+    ['status', 'Статус', 'select', ['Активен', 'Использован']], ['notes', 'Заметки', 'textarea'],
+  ],
+};
+// Быстрая заявка: новый клиент + заказ одной формой (обычный сценарий «написали в директ»)
+F.lead = () => [
+  ['clientId', 'Клиент', 'select', [['', '— новый клиент —'], ...db.clients.map(c => [c.id, c.name])]],
+  ['sep', 'Новый клиент (если не выбран выше)'],
+  ...F.client().filter(f => ['name', 'type', 'source', 'referrer', 'ig', 'wa', 'tg'].includes(f[0])),
+  ['sep', 'Съёмка'],
+  ...F.order().filter(f => !['clientId', 'stage', 'notes'].includes(f[0])),
+  ['notes', 'Что хочет клиент', 'textarea'],
+];
+
+function openForm(title, fields, obj, onSave, onDel) {
+  const f = $('#form');
+  f.innerHTML = `<h2>${esc(title)}</h2>` + fields.map(([k, label, type = 'text', opt]) => {
+    if (k === 'sep') return `<div class="sep">${esc(label)}</div>`;
+    const v = esc(obj[k]);
+    let input;
+    if (type === 'select') input = `<select name="${k}">${opt.map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${val === obj[k] ? ' selected' : ''}>${esc(txt)}</option>`; }).join('')}</select>`;
+    else if (type === 'textarea') input = `<textarea name="${k}" rows="3">${v}</textarea>`;
+    else input = `<input name="${k}" type="${type}" value="${v}"${type === 'number' ? ' min="0" step="any"' : ''}${opt ? ` list="${opt}"` : ''}>`;
+    return `<label class="${type === 'textarea' ? 'wide' : ''}">${esc(label)}${input}</label>`;
+  }).join('') + `<div class="row">${onDel ? '<button type="button" class="danger" id="fDel">Удалить</button>' : ''}<span style="flex:1"></span><button type="button" id="fCancel">Отмена</button><button class="primary">Сохранить</button></div>`;
+  $('#fCancel').onclick = () => $('#dlg').close();
+  if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить безвозвратно?')) { onDel(); save(); $('#dlg').close(); render(); } };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f));
+    if (onSave(data) === false) return; // валидация не прошла — форму не закрываем
+    save(); $('#dlg').close(); render();
+  };
+  $('#dlg').showModal();
+}
+
+function editClient(c = { type: 'Частный', source: 'Instagram' }) {
+  const isNew = !c.id;
+  openForm(isNew ? 'Новый клиент' : c.name, F.client(), c, d => {
+    if (!d.name.trim()) return alert('Укажите имя'), false;
+    Object.assign(c, d);
+    if (isNew) db.clients.push(Object.assign(c, { id: uid(), created: day() }));
+  }, isNew ? null : () => {
+    if (ordersOf(c.id).length && !confirm('У клиента есть заказы — они тоже удалятся. Продолжить?')) return;
+    db.orders = db.orders.filter(o => o.clientId !== c.id);
+    db.clients = db.clients.filter(x => x !== c);
+  });
+}
+function editOrder(o) {
+  if (!db.clients.length) return newLead();
+  openForm(o.kind || 'Заказ', F.order(), o, d => { Object.assign(o, d); }, () => { db.orders = db.orders.filter(x => x !== o); });
+}
+function newLead() {
+  openForm('Новая заявка', F.lead(), { type: 'Частный', source: 'Instagram' }, d => {
+    let cid = d.clientId;
+    if (!cid) {
+      if (!d.name.trim()) return alert('Выберите клиента или впишите имя нового'), false;
+      cid = uid();
+      db.clients.push({ id: cid, created: day(), name: d.name, type: d.type, source: d.source, referrer: d.referrer, ig: d.ig, wa: d.wa, tg: d.tg, notes: '' });
+    }
+    db.orders.push({ id: uid(), clientId: cid, stage: 'Заявка', kind: d.kind, date: d.date, time: d.time, place: d.place, price: d.price, paid: d.paid, cert: d.cert, notes: d.notes, created: day() });
+  });
+}
+function editCert(c = { status: 'Активен', sold: day(), expires: day(180) }) {
+  const isNew = !c.id;
+  openForm(isNew ? 'Новый сертификат' : 'Сертификат ' + c.code, F.cert(), c, d => {
+    if (!d.code.trim()) return alert('Укажите номер'), false;
+    Object.assign(c, d);
+    if (isNew) db.certs.push(Object.assign(c, { id: uid() }));
+  }, isNew ? null : () => { db.certs = db.certs.filter(x => x !== c); });
+}
+
+// ===== Экраны =====
+let tab = 'home', filter = 'Все', query = '';
+const TABS = { home: 'Ближайшие', board: 'Воронка', clients: 'Клиенты', certs: 'Сертификаты', stats: 'Итоги' };
+
+function orderLine(o, extra = '') {
+  const c = client(o.clientId);
+  return `<div class="item" data-order="${o.id}"><b>${esc(c.name)}</b> <span class="tag ${isBiz(c) ? 'biz' : ''}">${esc(c.type)}</span>${extra}<div class="mut">${fmtDate(o.date)} ${esc(o.time || '')} · ${esc(o.kind || '')} ${o.place ? '· ' + esc(o.place) : ''}</div></div>`;
+}
+const list = (items, empty) => items.length ? items.join('') : `<div class="empty">${empty}</div>`;
+
+const VIEWS = {
+  home() {
+    const t = day();
+    const upcoming = db.orders.filter(o => o.date >= t && o.stage !== 'Сдано').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const leads = db.orders.filter(o => o.stage === 'Заявка' || o.stage === 'Договорились');
+    const toDeliver = db.orders.filter(o => ['Отснято', 'Обработка'].includes(o.stage));
+    const debts = db.orders.filter(o => (+o.price || 0) > (+o.paid || 0) && ['Отснято', 'Обработка', 'Сдано'].includes(o.stage));
+    const certs = db.certs.filter(c => c.status === 'Активен' && c.expires && daysBetween(t, c.expires) <= 30);
+    const remind = db.clients.filter(c => { const l = lastShoot(c); return l && l < t && daysBetween(l, t) >= REMIND_DAYS && !ordersOf(c.id).some(o => o.date >= t); });
+    const bdays = db.clients.filter(c => c.birthday && (() => { let d = t.slice(0, 4) + c.birthday.slice(4); if (d < t) d = (+t.slice(0, 4) + 1) + c.birthday.slice(4); return daysBetween(t, d) <= 14; })());
+    return `<div class="grid">
+      <div class="card"><h3>Съёмки впереди · ${upcoming.length}</h3>${list(upcoming.map(o => orderLine(o, o.date === t ? ' <span class="tag warn">сегодня</span>' : '')), 'Пока ничего не запланировано')}</div>
+      <div class="card"><h3>Ждут ответа · ${leads.length}</h3>${list(leads.map(o => orderLine(o, ` <span class="tag">${o.stage}</span>`)), 'Все заявки обработаны')}</div>
+      <div class="card"><h3>Сдать фото · ${toDeliver.length}</h3>${list(toDeliver.map(o => { const late = o.date && daysBetween(o.date, t) > DELIVERY_DAYS; return orderLine(o, late ? ` <span class="tag warn">просрочено</span>` : ''); }), 'Всё сдано')}</div>
+      <div class="card"><h3>Доплаты · ${debts.length}</h3>${list(debts.map(o => orderLine(o, ` <span class="tag warn">${money(o.price - (o.paid || 0))}</span>`)), 'Долгов нет')}</div>
+      <div class="card"><h3>Сертификаты сгорают · ${certs.length}</h3>${list(certs.map(c => `<div class="item" data-cert="${c.id}"><b>№ ${esc(c.code)}</b> — ${esc(c.recipient || c.buyer)}<div class="mut">до ${fmtDate(c.expires)} · ${money(c.amount)} · напишите получателю</div></div>`), 'Ближайший месяц спокойно')}</div>
+      <div class="card"><h3>Пора напомнить о себе · ${remind.length + bdays.length}</h3>${list([
+        ...bdays.map(c => `<div class="item" data-client="${c.id}"><b>${esc(c.name)}</b> <span class="tag warn">день рождения ${fmtDate(c.birthday).slice(0, 5)}</span><div class="mut">повод предложить сертификат или съёмку</div></div>`),
+        ...remind.map(c => `<div class="item" data-client="${c.id}"><b>${esc(c.name)}</b> ${clientTags(c)}<div class="mut">последняя съёмка ${fmtDate(lastShoot(c))} · ${contactLinks(c)}</div></div>`)], 'Никого')}</div>
+    </div>`;
+  },
+  board() {
+    return `<div class="board">${STAGES.map(s => {
+      const os = db.orders.filter(o => o.stage === s).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      return `<div class="col"><h4>${s} · ${os.length}</h4>${os.map(o => { const c = client(o.clientId); return `<div class="card" data-order="${o.id}"><b>${esc(c.name)}</b><div class="mut">${esc(o.kind || '')} · ${fmtDate(o.date)}</div><div class="mut">${money(o.price)}${(+o.price || 0) > (+o.paid || 0) ? ' · оплачено ' + money(o.paid) : ''}</div><select data-stage="${o.id}">${STAGES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div>`;
+    }).join('')}</div>`;
+  },
+  clients() {
+    const chips = ['Все', 'Частный', 'Бизнес', ...TYPES.slice(1), 'Повторные', 'Сарафан'];
+    const q = query.toLowerCase();
+    const rows = db.clients.filter(c =>
+      (filter === 'Все' || c.type === filter || (filter === 'Бизнес' && isBiz(c)) || (filter === 'Повторные' && isRepeat(c)) || (filter === 'Сарафан' && c.source === 'Сарафан')) &&
+      (!q || [c.name, c.company, c.ig, c.tg, c.wa, c.notes].join(' ').toLowerCase().includes(q))
+    ).sort((a, b) => (lastShoot(b) || '').localeCompare(lastShoot(a) || ''));
+    return `<div class="toolbar">${chips.map(c => `<button class="chip ${c === filter ? 'on' : ''}" data-filter="${c}">${c}</button>`).join('')}
+      <input id="q" placeholder="Поиск: имя, ник, телефон" value="${esc(query)}"><button data-act="new-client">+ Клиент</button></div>
+      <table class="clients-table"><tr><th>Клиент</th><th>Связь</th><th>Съёмок</th><th>Последняя</th><th>Принёс</th></tr>
+      ${rows.map(c => { const os = ordersOf(c.id); return `<tr class="click" data-client="${c.id}"><td><b>${esc(c.name)}</b>${c.company ? `<div class="mut">${esc(c.company)}</div>` : ''}<div>${clientTags(c)}</div></td><td>${contactLinks(c)}${c.referrer ? `<div class="mut">от: ${esc(c.referrer)}</div>` : ''}</td><td>${os.length}</td><td>${fmtDate(lastShoot(c))}</td><td>${money(os.reduce((s, o) => s + (+o.paid || 0), 0))}</td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Никого не найдено</td></tr>'}</table>`;
+  },
+  certs() {
+    const t = day();
+    const st = c => c.status === 'Использован' ? '<span class="tag rep">использован</span>' : c.expires && c.expires < t ? '<span class="tag warn">просрочен</span>' : '<span class="tag">активен</span>';
+    return `<div class="toolbar"><button class="primary" data-act="new-cert">+ Сертификат</button><span class="mut">Продали → записали. Пришёл получатель → «Заявка», номер сертификата в заказе, статус «Использован».</span></div>
+      <table><tr><th>№</th><th>Купил → кому</th><th>Номинал</th><th>Продан</th><th>До</th><th>Статус</th></tr>
+      ${db.certs.slice().sort((a, b) => (a.expires || '').localeCompare(b.expires || '')).map(c => `<tr class="click" data-cert="${c.id}"><td><b>${esc(c.code)}</b></td><td>${esc(c.buyer)} → ${esc(c.recipient)}</td><td>${money(c.amount)}</td><td>${fmtDate(c.sold)}</td><td>${fmtDate(c.expires)}</td><td>${st(c)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Сертификатов пока нет</td></tr>'}</table>`;
+  },
+  stats() {
+    const paidOf = os => os.reduce((s, o) => s + (+o.paid || 0), 0);
+    const group = (keys, keyOf) => keys.map(k => { const cs = db.clients.filter(c => keyOf(c) === k); const os = db.orders.filter(o => cs.some(c => c.id === o.clientId)); return [k, cs.length, os.length, paidOf(os)]; });
+    const table = (title, rows) => { const max = Math.max(1, ...rows.map(r => r[3])); return `<div class="card"><h3>${title}</h3><table><tr><th></th><th>Клиентов</th><th>Заказов</th><th>Деньги</th></tr>${rows.map(r => `<tr><td>${r[0]}<div class="bar" style="width:${r[3] / max * 100}%"></div></td><td>${r[1]}</td><td>${r[2]}</td><td>${money(r[3])}</td></tr>`).join('')}</table></div>`; };
+    const months = [...Array(6)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); return d.toISOString().slice(0, 7); });
+    const byMonth = months.map(m => { const os = db.orders.filter(o => (o.date || '').startsWith(m)); return [new Date(m + '-15').toLocaleDateString('ru-RU', { month: 'long' }), '', os.length, paidOf(os)]; });
+    const total = paidOf(db.orders), repeatShare = db.clients.length ? Math.round(db.clients.filter(isRepeat).length / db.clients.length * 100) : 0;
+    const certSold = db.certs.reduce((s, c) => s + (+c.amount || 0), 0);
+    return `<div class="grid" style="margin-bottom:12px">
+      <div class="card"><h3>Получено всего</h3><div class="big">${money(total)}</div></div>
+      <div class="card"><h3>Клиентов</h3><div class="big">${db.clients.length}</div><div class="mut">повторных ${repeatShare}%</div></div>
+      <div class="card"><h3>Сертификаты проданы на</h3><div class="big">${money(certSold)}</div></div></div>
+      <div class="grid">${table('Откуда приходят', group(SOURCES, c => c.source))}${table('Категории', group(TYPES, c => c.type))}${table('По месяцам (по дате съёмки)', byMonth)}</div>`;
+  },
+};
+
+function render() {
+  $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('');
+  $('#main').innerHTML = VIEWS[tab]();
+  const q = $('#q'); if (q) q.oninput = e => { query = e.target.value; render(); const n = $('#q'); n.focus(); n.setSelectionRange(query.length, query.length); };
+}
+
+// ===== События (делегирование) =====
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-tab],[data-act],[data-order],[data-client],[data-cert],[data-filter]');
+  if (!el || e.target.closest('a,select,dialog')) return;
+  const d = el.dataset;
+  if (d.tab) { tab = d.tab; render(); }
+  else if (d.filter) { filter = d.filter; render(); }
+  else if (d.order) editOrder(db.orders.find(o => o.id === d.order));
+  else if (d.client) editClient(db.clients.find(c => c.id === d.client));
+  else if (d.cert) editCert(db.certs.find(c => c.id === d.cert));
+  else if (d.act === 'new-lead') newLead();
+  else if (d.act === 'new-client') editClient();
+  else if (d.act === 'new-cert') editCert();
+  else if (d.act === 'menu') dataMenu();
+  else if (d.act === 'retry' && dirty) save();
+});
+document.addEventListener('change', e => {
+  const id = e.target.dataset.stage;
+  if (id) { db.orders.find(o => o.id === id).stage = e.target.value; save(); render(); }
+});
+
+// ===== Резервная копия =====
+async function dataMenu() {
+  const a = prompt('Данные хранятся в облаке и видны с телефона и Мака. Копию на всякий случай — раз в месяц.\n\n1 — Скачать копию (JSON)\n2 — Загрузить копию (заменит всё)\n3 — Выйти');
+  if (a === '1') {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' }));
+    Object.assign(document.createElement('a'), { href: url, download: `rawlick-crm-${day()}.json` }).click();
+  } else if (a === '2') $('#importFile').click();
+  else if (a === '3') {
+    if (dirty && !confirm('Есть несохранённые изменения — при выходе они пропадут. Выйти?')) return;
+    await sb.auth.signOut();
+    try { localStorage.removeItem(KEY); } catch (e) {} // не оставлять базу клиентов на чужом устройстве
+    db = null; dirty = false; showLogin();
+  }
+}
+$('#importFile').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.clients) || !Array.isArray(d.orders) || !Array.isArray(d.certs)) throw new Error('не похоже на копию CRM');
+    if (confirm(`В копии ${d.clients.length} клиентов и ${d.orders.length} заказов. Заменить текущие данные?`)) { db = d; save(); render(); }
+  } catch (err) { alert('Не удалось загрузить: ' + err.message); }
+  e.target.value = '';
+};
+
+// ===== Вход и запуск =====
+function showLogin(msg = '') {
+  $('#login').hidden = false; document.querySelector('header').hidden = true; $('#main').hidden = true;
+  $('#loginMsg').textContent = msg;
+}
+function showApp() {
+  $('#login').hidden = true; document.querySelector('header').hidden = false; $('#main').hidden = false;
+  render();
+}
+async function start() {
+  if (!window.supabase) return showLogin('Не загрузилась библиотека базы — проверьте интернет и обновите страницу.');
+  if (!sb) return showLogin('Сайт ещё не подключён к базе: впишите SUPABASE_URL и SUPABASE_ANON_KEY в index.html.');
+  const { data: { session } } = await sb.auth.getSession(); // сессия запоминается: вход нужен один раз на устройстве
+  if (!session) return showLogin();
+  try { await load(); } catch (e) { return showLogin('Не удалось загрузить данные: ' + e.message); }
+  showApp();
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!sb) return;
+  $('#loginMsg').textContent = 'Вхожу…';
+  const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  if (error) return $('#loginMsg').textContent = error.message === 'Invalid login credentials' ? 'Неверная почта или пароль' : error.message;
+  f.password.value = '';
+  start();
+};
+// Вернулись в приложение (телефон из фона) — подтянуть изменения с другого устройства
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !db) return;
+  if (dirty) return save();             // сначала отправить своё
+  if ($('#dlg').open) return;           // не сбивать открытую форму
+  try { await load(); render(); } catch (e) { console.error('refresh failed', e); }
+});
+window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+start();
+</script>
+</body>
+</html>
