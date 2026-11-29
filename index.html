@@ -102,10 +102,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
 
 /* Формы в нижнем листе (без размытия фона — оно тормозит iPhone) */
-/* Шторка — обычный слой, а не <dialog>: в iPhone-приложении с экрана «Домой» поля внутри <dialog> залипали и не принимали ввод */
-#dlg{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center}
-#dlg>form{background:var(--card);color:var(--ink);border-radius:22px;width:min(560px,100vw);max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 20px 60px #000a}
-@media (max-width:760px){#dlg{align-items:flex-end}#dlg>form{width:100vw;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+/* Форма — отдельный экран вместо страницы, без слоёв поверх и без блокировки прокрутки:
+   на iPhone (приложение с экрана «Домой») поля в <dialog> и в fixed-шторке залипали и не принимали ввод */
+#dlg{max-width:620px;margin:0 auto;padding:16px 14px 24px}
+#dlg>form{background:var(--card);border:1px solid var(--line);border-radius:22px}
 form.sheet{padding:20px 18px;display:grid;gap:12px}
 form.sheet h2{font-size:20px;margin-bottom:2px}
 form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
@@ -158,6 +158,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
+const APP_VERSION = '30.11 · форма отдельным экраном'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -269,10 +270,10 @@ const handleOf = c => (c && c[CH_FIELD[c.source]]) || '';
 // Как показать контакт: «Instagram · @anna.k» / «WhatsApp · +995…»
 function contactLine(c) { const h = handleOf(c); return c.source ? `${c.source}${h ? ' · ' + (c.source === 'WhatsApp' ? h : '@' + h) : ''}` : ''; }
 const initials = name => (name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-// Шторка с формой: показать/скрыть слой, пока она открыта — страница под ней не прокручивается
+// Форма открывается отдельным экраном на месте страницы; «Отмена»/«Сохранить» возвращают обратно
 const sheet = {
-  open() { $('#dlg').hidden = false; document.body.style.overflow = 'hidden'; $('#form').scrollTop = 0; },
-  close() { $('#dlg').hidden = true; document.body.style.overflow = ''; },
+  open() { $('#main').hidden = true; $('#dlg').hidden = false; scrollTo(0, 0); },
+  close() { $('#dlg').hidden = true; $('#main').hidden = false; },
   get isOpen() { return !$('#dlg').hidden; },
 };
 function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
@@ -635,6 +636,7 @@ const VIEWS = {
         <div class="card"><h3>Данные</h3>
           <div class="actions"><button class="btn-sm" data-act="export">Скачать копию</button><button class="btn-sm" data-act="import">Загрузить копию</button><button class="btn-sm btn-ghost" data-act="logout">Выйти</button></div>
           <p class="mut">Копию на всякий случай делайте раз в месяц.</p>
+          <p class="mut">Версия: ${APP_VERSION}</p>
         </div>
       </div>`;
   },
@@ -651,7 +653,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-chat],[data-onsite],[data-comeback],[data-copy]');
   if (!el || e.target.closest('#dlg,summary') || (e.target.closest('a') && !el.dataset.copy)) return;
   const d = el.dataset;
-  if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); }
+  if (d.tab) { tab = d.tab; sheet.close(); render(); scrollTo(0, 0); }
   else if (d.sf) { shootFilter = d.sf; render(); }
   else if (d.cf) { clientFilter = d.cf; render(); }
   else if (d.period) { period = d.period; render(); }
@@ -703,12 +705,9 @@ async function logout() {
   db = null; dirty = false; showLogin();
 }
 
-// Нажатие на затемнение вокруг шторки закрывает её
-$('#dlg').onclick = e => { if (e.target.id === 'dlg') sheet.close(); };
-
 // ===== Вход и запуск =====
 function showLogin(msg = '') {
-  $('#login').hidden = false; document.querySelector('header').hidden = true; $('#main').hidden = true;
+  $('#login').hidden = false; document.querySelector('header').hidden = true; $('#main').hidden = true; $('#dlg').hidden = true;
   $('#loginMsg').textContent = msg;
 }
 function showApp() {
