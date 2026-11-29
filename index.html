@@ -6,8 +6,8 @@
 <title>RAWLICK CRM</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<!-- Веб-приложение задаётся только manifest.json (display: standalone), без устаревшего apple-mobile-web-app-capable:
-     на iOS 18 в режиме веб-приложения поля получали фокус, но клавиатура не появлялась (проверка 30.11 — диагностикой) -->
+<!-- Веб-приложение задаётся только manifest.json (display: standalone). НЕ возвращать apple-mobile-web-app-capable:
+     с ним iOS 18 открывала значок с экрана «Домой» в старом режиме, где поля получали фокус, но клавиатура не появлялась (30.11) -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="CRM">
 <meta name="theme-color" content="#121116">
@@ -162,7 +162,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · manifest без apple-тега'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
+const APP_VERSION = '30.11 · клавиатура работает'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -761,9 +761,9 @@ window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); })
 
 // ===== Диагностика касаний: открыть сайт с ?debug в адресе =====
 // Панель вверху показывает, какой элемент оказался под пальцем, получило ли поле фокус и ошибки JS.
-// Панель не перехватывает касания (pointer-events:none). Нужна, чтобы найти причину залипания полей на iPhone.
-// shortcut: в приложении с экрана «Домой» диагностика включена всегда, пока ищем причину залипания; убрать, когда починим
-let debugOn = navigator.standalone === true; try { debugOn ||= /[?&]debug\b/.test(location.search) || localStorage.getItem('crm-debug') === '1'; } catch (e) {}
+// Панель не перехватывает касания (pointer-events:none). Включается ещё в «Настройках» (для приложения с экрана «Домой»).
+// Ей нашли причину залипания 30.11: в старом режиме веб-приложения iOS не показывала клавиатуру.
+let debugOn = false; try { debugOn = /[?&]debug\b/.test(location.search) || localStorage.getItem('crm-debug') === '1'; } catch (e) {}
 if (debugOn) {
   const box = document.createElement('pre');
   box.style.cssText = 'position:fixed;left:6px;right:6px;top:calc(6px + env(safe-area-inset-top));z-index:99;margin:0;padding:8px;font:11px/1.35 ui-monospace,monospace;background:#000d;color:#7f7;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';
