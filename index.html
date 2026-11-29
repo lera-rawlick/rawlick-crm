@@ -105,6 +105,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .tile .n{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .tile .peek{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card>h3 button{text-transform:none;letter-spacing:0}
+/* Значок соцсети на кнопках «Написать» / «Отправить в…» */
+.ch-ico{width:16px;height:16px;vertical-align:-3px;margin-right:6px;flex:none}
+.btn-ch{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 /* Блоки шаблонов в «Настройках» — каждый своим цветом */
 .tblock{border-left:4px solid var(--c)}
 .tblock>h3{color:var(--c)}
@@ -176,13 +179,20 @@ const CATEGORIES = ['Индивидуальная женская', 'Индиви
 // Канал — где общаемся с клиентом; через него же уходят сообщения
 const CHANNELS = ['Instagram', 'Telegram', 'WhatsApp'];
 const CH_FIELD = { Instagram: 'ig', Telegram: 'tg', WhatsApp: 'wa' };
+// Значки соцсетей (упрощённые, фирменного цвета) — видно, куда уйдёт сообщение
+const CH_ICON = {
+  Instagram: '<svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="#e1306c" stroke="none"/></svg>',
+  Telegram: '<svg class="ch-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#29a9eb"/><path d="M5.5 11.6l11.2-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.3-.1l-6.9 4.4-3-.9c-.6-.2-.6-.6.5-.7z" fill="#fff"/></svg>',
+  WhatsApp: '<svg class="ch-ico" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2z" fill="#25d366"/><path d="M8.6 7.3c.2 0 .5 0 .7.5l.9 2.1c.1.2.1.4 0 .6l-.5.7c-.2.2-.2.4 0 .7.5.9 1.6 2 2.6 2.5.3.2.5.1.7-.1l.7-.8c.2-.2.4-.2.6-.1l2 1c.3.1.4.3.3.6-.2 1.1-1.2 1.9-2.3 1.9-3.2-.3-6.2-3.3-6.6-6.5 0-1.1.6-2.1 1.6-2.6.1-.1.2-.1.3-.1z" fill="#fff"/></svg>',
+};
+const chIcon = c => CH_ICON[c?.source] || '';
 const CH_HINT = { Instagram: 'ник или ссылка на профиль', Telegram: 'ник или ссылка t.me/…', WhatsApp: 'номер, например +995 555 12 34 56' };
 const CUR = '₾';
 const REMIND_DAYS = 180;      // «пора напомнить о себе», если столько дней без съёмок
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · шаблоны, ДР, график'; // видна в панели диагностики (?debug)
+const APP_VERSION = '30.11 · значки соцсетей'; // видна в панели диагностики (?debug)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -376,7 +386,7 @@ function sendSheet(title, contact, text, onSent = () => {}, vars = { имя: (co
     <div class="mut">${esc(contact.name || '')}${contactLine(contact) ? ' · ' + esc(contactLine(contact)) : ''}</div>
     <select id="tplPick"><option value="">Взять другой шаблон…</option>${tpls.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>
     <textarea name="text" rows="8">${esc(text)}</textarea>
-    <div class="actions"><button type="button" class="btn-ghost" id="sCancel">Отмена</button><button type="button" class="btn-ghost" id="sDone">Уже отправила</button><button class="btn-acc grow">${chatUrl(contact, '') ? 'Отправить в ' + esc(contact.source) : 'Скопировать текст'}</button></div>`;
+    <div class="actions"><button type="button" class="btn-ghost" id="sCancel">Отмена</button><button type="button" class="btn-ghost" id="sDone">Уже отправила</button><button class="btn-acc grow btn-ch">${chatUrl(contact, '') ? chIcon(contact) + 'Отправить в ' + esc(contact.source) : 'Скопировать текст'}</button></div>`;
   $('#tplPick').onchange = e => { const t = tpls[+e.target.value]; if (t) f.text.value = fill(t[1], vars); };
   $('#sCancel').onclick = () => sheet.close();
   $('#sDone').onclick = () => { snap(); onSent(); save(); sheet.close(); render(); undoToast('Отмечено как отправленное'); };
@@ -655,7 +665,7 @@ const VIEWS = {
       ...holidays.map(h => `<div class="row"><div class="avatar cert">🎁</div><div class="main"><div class="t">${esc(h.name)} через ${h.days} дн.</div><div class="mut">предложить сертификат, осталось ${h.left.length}</div>
         <details><summary>Кому отправить</summary>${h.left.map(c => `<div class="row"><div class="main"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div></div><button class="btn-sm btn-acc" data-hol="${h.date}|${c.id}">Отправить</button></div>`).join('')}</details></div></div>`),
     ];
-    homeLists = { qRows, rRows: remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div><button class="btn-sm btn-acc" data-comeback="${c.id}">Написать</button></div>`) };
+    homeLists = { qRows, rRows: remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div><button class="btn-sm btn-acc btn-ch" data-comeback="${c.id}">${chIcon(c)}Написать</button></div>`) };
     const peekQ = [...items.map(q => q.who.name), ...holidays.map(h => h.name)].filter(Boolean).join(', ');
     return `<button class="btn-go btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
       <div class="stack">
@@ -689,7 +699,7 @@ const VIEWS = {
       <div class="card list">${list(rows.map(c => { const os = ordersOf(c.id); return `<div class="row"><div class="avatar">${esc(initials(c.name))}</div>
         <div class="main" data-client="${c.id}"><div class="t">${esc(c.name)} <span class="tag ${isRepeat(c) ? 'ok' : ''}">${isRepeat(c) ? 'повторный' : 'новый'}</span></div>
         <div class="handle">${esc(contactLine(c))}</div><div class="mut">съёмок ${os.length}, ${money(os.reduce((s, o) => s + (+o.price || 0), 0))}${c.birthday ? ' · 🎂 ' + c.birthday.slice(8, 10) + '.' + c.birthday.slice(5, 7) : ''}</div></div>
-        ${handleOf(c) ? `<button class="btn-sm" data-chat="${c.id}">Написать</button>` : ''}</div>`; }), 'Никого не найдено')}</div>`;
+        ${handleOf(c) ? `<button class="btn-sm btn-ch" data-chat="${c.id}" title="Написать в ${esc(c.source)}">${chIcon(c)}Написать</button>` : ''}</div>`; }), 'Никого не найдено')}</div>`;
   },
   certs() {
     const t = day();
