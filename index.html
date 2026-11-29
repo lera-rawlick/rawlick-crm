@@ -192,36 +192,51 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · автообновление'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
+const APP_VERSION = '01.12 · ты/вы, пакеты, локации'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
-// Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
+// Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках».
+// [вариант на вы|вариант на ты] — CRM берёт нужный по обращению клиента. Строка с пустой {карта}/{образы} убирается сама.
 const DEFAULT_TEMPLATES = {
-  remind: 'Привет, {имя}! Сегодня в {время} снимаемся. Место встречи: {место}. Если планы вдруг поменяются, просто напишите, разберёмся. До встречи!',
-  onsite: '{имя}, я на месте. Жду вас! Опаздываете? Ничего страшного, только дайте знать.',
-  gallery: '{имя}, фото готовы! Вот ваша галерея: {ссылка}\nОна открыта до {до}, а потом закроется, и восстановить её я уже не смогу, так что скачайте всё сразу. Буду рада паре слов о том, как вам фото.',
-  expiring: '{имя}, галерея закроется через 3 дня, {до}. Успейте скачать: {ссылка}',
-  cert: '{имя}, напоминаю про подарочный сертификат №{номер} на {сумма}. Он действует до {до}. Выберем день? Напишите, когда вам удобно, подстроюсь.',
-  holiday: '{имя}, скоро {праздник}! Если ломаете голову над подарком, есть идея: сертификат на фотосессию. Оформлю за пару минут и пришлю красивую открытку, останется только подарить.',
-  comeback: '{имя}, привет! Давно не виделись, как вы? Захочется новых фото, пишите. Придумаем что-нибудь красивое.',
+  remind: 'Привет, {имя}! Сегодня в {время} снимаемся. Место встречи: {место}.\nКарта и как найти: {карта}\nЕсли планы вдруг поменяются, просто [напишите|напиши], разберёмся. До встречи!',
+  place: '{имя}, вот место встречи: {место}, {дата} в {время}.\nКак найти и карта: {карта}\nЕсли [заблудитесь|заблудишься], [пишите|пиши], встречу.',
+  style: '{имя}, собрала для [вас|тебя] короткую памятку, как одеться на съёмку: {образы}\n[Сомневаетесь|Сомневаешься] с образом? [Присылайте|Присылай] фото вещей, выберем вместе.',
+  onsite: '{имя}, я на месте. Жду [вас|тебя]! [Опаздываете|Опаздываешь]? Ничего страшного, только [дайте|дай] знать.',
+  gallery: '{имя}, фото готовы! Вот [ваша|твоя] галерея: {ссылка}\nОна открыта до {до}, а потом закроется, и восстановить её я уже не смогу, так что [скачайте|скачай] всё сразу. Буду рада паре слов о том, как [вам|тебе] фото.',
+  expiring: '{имя}, галерея закроется через 3 дня, {до}. [Успейте|Успей] скачать: {ссылка}',
+  cert: '{имя}, напоминаю про подарочный сертификат №{номер} на {сумма}. Он действует до {до}. Выберем день? [Напишите, когда вам удобно|Напиши, когда тебе удобно], подстроюсь.',
+  holiday: '{имя}, скоро {праздник}! Если [ломаете|ломаешь] голову над подарком, есть идея: сертификат на фотосессию. Оформлю за пару минут и пришлю красивую открытку, останется только подарить.',
+  comeback: '{имя}, привет! Давно не виделись, как [вы|ты]? Захочется новых фото, [пишите|пиши]. Придумаем что-нибудь красивое.',
   birthday: '{имя}, с днём рождения! 🎉 Пусть этот год будет тёплым, ярким и щедрым на красивые моменты. Обнимаю!',
+  studio: 'В студии я снимаю только в одной, Light Batumi (instagram.com/light.batumi). Там разные интерьеры и фоны, профессиональный свет и всё, что нужно для красивой съёмки.',
 };
 // Группы шаблонов в «Настройках» — по этапам работы с клиентом
 // [название, цвет блока, [[ключ, подпись]]]
 const TEMPLATE_GROUPS = [
-  ['До съёмки', 'var(--up)', [['remind', 'В день съёмки: время и место']]],
+  ['До съёмки', 'var(--up)', [['remind', 'В день съёмки: время и место'], ['place', 'Место встречи (с картой)'], ['style', 'Что надеть (памятка)']]],
   ['Во время съёмки', 'var(--warn)', [['onsite', 'Я на месте']]],
   ['После съёмки', 'var(--ok)', [['gallery', 'Фото готовы, ссылка на галерею'], ['expiring', 'Галерея закроется через 3 дня']]],
   ['Сертификаты', 'var(--cert)', [['cert', 'Сертификат скоро истечёт'], ['holiday', 'Праздник: предложить сертификат']]],
   ['Напоминание о себе', '#5ab8ff', [['comeback', 'Давно не снимались']]],
   ['День рождения', '#ff7eb6', [['birthday', 'Поздравление']]],
+  ['Ответы на вопросы', '#3fd0c9', [['studio', 'Про студию']]],
+];
+// Стартовые локации: известные места Батуми со ссылкой-поиском на карте; Лера правит их в «Настройках»
+const mapSearch = s => 'https://maps.google.com/?q=' + encodeURIComponent(s);
+const DEFAULT_PLACES = [
+  { id: 'p1', name: 'Пьяцца', how: 'Площадь в Старом городе. Встречаемся в центре площади.', map: mapSearch('Piazza, Batumi'), photo: '' },
+  { id: 'p2', name: 'Площадь Европы', how: 'Встречаемся у памятника Медее.', map: mapSearch('Europe Square, Batumi'), photo: '' },
+  { id: 'p3', name: 'Алфавитная башня', how: 'Встречаемся у входа в башню, со стороны моря.', map: mapSearch('Alphabetic Tower, Batumi'), photo: '' },
+  { id: 'p4', name: 'Батумский бульвар', how: 'Набережная. Точку встречи уточню в переписке.', map: mapSearch('Batumi Boulevard'), photo: '' },
+  { id: 'p5', name: 'Ботанический сад', how: 'Встречаемся у главного входа.', map: mapSearch('Batumi Botanical Garden'), photo: '' },
+  { id: 'p6', name: 'Студия Light Batumi', how: 'Студия. Адрес пришлю в переписке.', map: mapSearch('Light Batumi studio'), photo: '' },
 ];
 // Мои ссылки: личные и продукты (правятся в «Настройках», строка «Название | ссылка»)
 const DEFAULT_LINKS = {
   my: 'Сайт | https://photorawlick.wfolio.pro\nInstagram | https://instagram.com/rawlick.photographer\nTelegram | https://t.me/rawlick_batumi\nПодарочный сертификат | https://photorawlick.wfolio.pro/gift-certificate',
   products: 'Гид по Батуми | https://batumi-guide.vercel.app\nФотогид по локациям | https://photorawlick.wfolio.pro/batumi_photoguide\nПозирование POSE 360 | https://pose-360.vercel.app',
 };
-const DEFAULT_SETTINGS = { galleryDays: 30, holidays: '31.12 Новый год\n14.02 День влюблённых\n23.02 23 февраля\n08.03 8 марта', templates: {}, customTemplates: [], holidaySent: {}, calendarToken: '', links: DEFAULT_LINKS };
+const DEFAULT_SETTINGS = { galleryDays: 30, holidays: '31.12 Новый год\n14.02 День влюблённых\n23.02 23 февраля\n08.03 8 марта', templates: {}, customTemplates: [], holidaySent: {}, calendarToken: '', links: DEFAULT_LINKS, packages: '', places: DEFAULT_PLACES };
 
 // ===== Подключение к базе (Supabase) =====
 // Оба значения публичные: Project Settings → API Keys. Данные защищает вход по паролю + Row Level Security (supabase.sql).
@@ -359,11 +374,30 @@ const color = o => (o.category === 'Сертификат' ? 'cert' : status(o)[1
 const calLink = o => `${SUPABASE_URL}/functions/v1/crm-calendar?t=${db.settings.calendarToken}&id=${o.id}`;
 
 // ===== Сообщения клиентам =====
-// Подстановка {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма}
-const fill = (tpl, v) => tpl.replace(/\{([а-яё]+)\}/gi, (m, k) => (v[k.toLowerCase()] ?? m));
+// Подстановка {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма} {карта} {образы}
+// и выбор [вариант на вы|вариант на ты] по обращению (v._ty === true — на ты).
+// Строка, где {карта} или {образы} пустые (место не из справочника), убирается целиком — без «висящих» подписей.
+function fill(tpl, v) {
+  const text = String(tpl || '').replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g, (m, vy, ty) => (v._ty ? ty : vy));
+  return text.split('\n').filter(line => !(line.match(/\{(карта|образы)\}/gi) || []).some(m => !v[m.slice(1, -1).toLowerCase()]))
+    .join('\n').replace(/\{([а-яё]+)\}/gi, (m, k) => (v[k.toLowerCase()] ?? m));
+}
+const isTy = c => c?.tone === 'на ты';
+// Адрес сайта (для ссылок на place.html и style.html — они лежат рядом с CRM)
+const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
+const STYLE_URL = SITE + 'style.html';
+// Место из справочника: по сохранённому id или по точному названию
+const placeOf = o => db.settings.places.find(p => p.id === o.placeId) || db.settings.places.find(p => p.name && p.name === o.place);
+// Красивая страница места встречи для клиента: только место, дата и время (без имени и контактов клиента)
+function placeLink(o) {
+  const p = placeOf(o);
+  if (!p) return '';
+  const params = new URLSearchParams(Object.entries({ n: p.name, a: p.how, m: p.map, ph: p.photo, d: o.date, t: o.time }).filter(([, val]) => val));
+  return SITE + 'place.html?' + params;
+}
 function orderVars(o) {
   const c = client(o.clientId);
-  return { имя: (c.name || '').split(' ')[0], дата: fmtLong(o.date), время: o.time || '', место: o.place || '', ссылка: o.galleryUrl || '', до: fmtLong(o.galleryUntil) };
+  return { имя: (c.name || '').split(' ')[0], дата: fmtLong(o.date), время: o.time || '', место: o.place || '', ссылка: o.galleryUrl || '', до: fmtLong(o.galleryUntil), карта: placeLink(o) };
 }
 // Ссылка на чат. WhatsApp принимает текст сразу; Instagram и Telegram — только открыть чат, текст вставляется из буфера.
 function chatUrl(contact, text) {
@@ -379,15 +413,22 @@ function allTemplates() {
   return [...TEMPLATE_GROUPS.flatMap(([, , items]) => items.map(([k, name]) => [name, T[k]])),
     ...db.settings.customTemplates.filter(t => t.text).map(t => [t.title || 'Мой шаблон', t.text])];
 }
-function sendSheet(title, contact, text, onSent = () => {}, vars = { имя: (contact.name || '').split(' ')[0] }) {
+// tpl — шаблон (не готовый текст): переключатель «вы / ты» и выбор другого шаблона собирают текст заново
+function sendSheet(title, contact, tpl, onSent = () => {}, vars = {}) {
   const f = $('#form');
   const tpls = allTemplates();
+  vars = { имя: (contact.name || '').split(' ')[0], образы: STYLE_URL, ...vars };
+  let base = tpl, ty = isTy(contact);
+  const render$ = () => { f.text.value = fill(base, { ...vars, _ty: ty }); f.querySelectorAll('[data-tone]').forEach(b => b.classList.toggle('on', (b.dataset.tone === 'ty') === ty)); };
   f.innerHTML = `${BACK}<h2>${esc(title)}</h2>
     <div class="mut">${esc(contact.name || '')}${contactLine(contact) ? ' · ' + esc(contactLine(contact)) : ''}</div>
+    <div class="chips" style="margin:0"><button type="button" class="chip" data-tone="vy">на вы</button><button type="button" class="chip" data-tone="ty">на ты</button></div>
     <select id="tplPick"><option value="">Взять другой шаблон…</option>${tpls.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>
-    <textarea name="text" rows="8">${esc(text)}</textarea>
+    <textarea name="text" rows="8"></textarea>
     <div class="actions"><button type="button" class="btn-ghost" id="sCancel">Отмена</button><button type="button" class="btn-ghost" id="sDone">Уже отправила</button><button class="btn-acc grow btn-ch">${chatUrl(contact, '') ? chIcon(contact) + 'Отправить в ' + esc(contact.source) : 'Скопировать текст'}</button></div>`;
-  $('#tplPick').onchange = e => { const t = tpls[+e.target.value]; if (t) f.text.value = fill(t[1], vars); };
+  render$();
+  f.querySelectorAll('[data-tone]').forEach(b => (b.onclick = () => { ty = b.dataset.tone === 'ty'; render$(); }));
+  $('#tplPick').onchange = e => { const t = tpls[+e.target.value]; if (t) { base = t[1]; render$(); } };
   $('#sCancel').onclick = () => sheet.close();
   $('#sDone').onclick = () => { snap(); onSent(); save(); sheet.close(); render(); undoToast('Отмечено как отправленное'); };
   f.onsubmit = e => {
@@ -401,7 +442,7 @@ function sendSheet(title, contact, text, onSent = () => {}, vars = { имя: (co
   };
   sheet.open();
 }
-const sendOrder = (o, key, title, mark) => sendSheet(title, client(o.clientId), fill(db.settings.templates[key], orderVars(o)), mark ? () => (o.sent[mark] = day()) : undefined, orderVars(o));
+const sendOrder = (o, key, title, mark) => sendSheet(title, client(o.clientId), db.settings.templates[key], mark ? () => (o.sent[mark] = day()) : undefined, orderVars(o));
 
 // ===== Очередь «Отправить сегодня» =====
 // Праздники в «Настройках»: «ДД.ММ Название», по одному в строке
@@ -417,11 +458,11 @@ function queue() {
   const t = day(), T = db.settings.templates, items = [];
   for (const o of db.orders) {
     const c = client(o.clientId), v = orderVars(o);
-    if (o.date === t && !o.sent.remind) items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня в ${o.time || '?'}`, text: fill(T.remind, v), done: () => (o.sent.remind = t), o, vars: v });
-    if (o.galleryUrl && !o.sent.gallery) items.push({ title: 'Отправить фото', who: c, sub: `галерея до ${fmtDate(o.galleryUntil)}`, text: fill(T.gallery, v), done: () => (o.sent.gallery = t), o, vars: v });
+    if (o.date === t && !o.sent.remind) items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня в ${o.time || '?'}`, tpl: T.remind, done: () => (o.sent.remind = t), o, vars: v });
+    if (o.galleryUrl && !o.sent.gallery) items.push({ title: 'Отправить фото', who: c, sub: `галерея до ${fmtDate(o.galleryUntil)}`, tpl: T.gallery, done: () => (o.sent.gallery = t), o, vars: v });
     if (o.galleryUrl && o.galleryUntil && !o.sent.expiring) {
       const left = daysBetween(t, o.galleryUntil);
-      if (left >= 0 && left <= GALLERY_WARN_DAYS) items.push({ title: 'Галерея скоро закроется', who: c, sub: `закроется ${fmtDate(o.galleryUntil)}`, text: fill(T.expiring, v), done: () => (o.sent.expiring = t), o, vars: v });
+      if (left >= 0 && left <= GALLERY_WARN_DAYS) items.push({ title: 'Галерея скоро закроется', who: c, sub: `закроется ${fmtDate(o.galleryUntil)}`, tpl: T.expiring, done: () => (o.sent.expiring = t), o, vars: v });
     }
   }
   for (const s of db.certs) {
@@ -429,14 +470,14 @@ function queue() {
     const left = daysBetween(t, s.expires);
     if (left >= 0 && left <= CERT_WARN_DAYS) {
       const who = { name: s.recipient || s.buyer, source: s.source, ig: s.ig, tg: s.tg, wa: s.wa };
-      items.push({ title: 'Сертификат скоро истечёт', who, sub: `№${s.code}, до ${fmtDate(s.expires)}`, text: fill(T.cert, { имя: (who.name || '').split(' ')[0], номер: s.code, сумма: money(s.amount), до: fmtLong(s.expires) }), done: () => (s.sent.expiring = t), cert: true });
+      items.push({ title: 'Сертификат скоро истечёт', who, sub: `№${s.code}, до ${fmtDate(s.expires)}`, tpl: T.cert, vars: { имя: (who.name || '').split(' ')[0], номер: s.code, сумма: money(s.amount), до: fmtLong(s.expires) }, done: () => (s.sent.expiring = t), cert: true });
     }
   }
   // День рождения клиента: поздравление в день рождения (год в дате любой, сравниваем месяц и день)
   for (const c of db.clients) {
     if (c.birthday && c.birthday.slice(5) === t.slice(5) && c.bdaySent !== t.slice(0, 4)) {
       const v = { имя: (c.name || '').split(' ')[0] };
-      items.push({ title: 'День рождения 🎂', who: c, sub: 'сегодня', text: fill(T.birthday, v), done: () => (c.bdaySent = t.slice(0, 4)), vars: v, bday: true });
+      items.push({ title: 'День рождения 🎂', who: c, sub: 'сегодня', tpl: T.birthday, done: () => (c.bdaySent = t.slice(0, 4)), vars: v, bday: true });
     }
   }
   const holidays = holidaysAhead(t).map(h => {
@@ -488,14 +529,36 @@ function setContact(c, source, handle) {
 }
 
 // Блок 1: запись на фотосессию
+// Пакеты из «Настроек»: строки «Название | цена»
+const packages = () => (db.settings.packages || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(([n]) => n).map(([name, price]) => ({ name, price: (price || '').replace(/[^\d.]/g, '') }));
+// Кнопки сохранённых мест над полем «Место встречи»: нажала — место подставилось
+function attachPlacePicker(f) {
+  const label = f.elements.place?.closest('label');
+  if (!label || !db.settings.places.length) return;
+  label.insertAdjacentHTML('afterend', `<div class="seg" style="margin-top:-4px">${db.settings.places.filter(p => p.name).map(p => `<button type="button" class="chip" data-place="${esc(p.id)}">📍 ${esc(p.name)}</button>`).join('')}</div>`);
+  f.querySelectorAll('[data-place]').forEach(b => (b.onclick = () => { f.elements.place.value = db.settings.places.find(p => p.id === b.dataset.place)?.name || ''; }));
+}
+// Выбор пакета подставляет цену и вид съёмки (если название вида есть в названии пакета)
+function attachPackages(f) {
+  f.querySelectorAll('input[name=pkg]').forEach(r => (r.onchange = () => {
+    const p = packages().find(x => x.name === r.value);
+    if (!p) return;
+    if (p.price) f.elements.price.value = p.price;
+    const cat = CATEGORIES.find(c => p.name.toLowerCase().includes(c.toLowerCase()));
+    if (cat) f.querySelector(`input[name=category][value="${cat}"]`).checked = true;
+  }));
+}
 function newShoot() {
+  const pk = packages().map(p => p.name);
   openForm('Запись на фотосессию', [
     ['person', 'Имя клиента', 'text'],
     ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или ссылка', 'handle'],
+    ['tone', 'Обращение', 'seg', ['на вы', 'на ты']],
     ['date', 'Дата и время', 'datetime'], ['place', 'Место встречи', 'text'],
+    ...(pk.length ? [['pkg', 'Пакет', 'seg', pk]] : []),
     ['category', 'Вид съёмки', 'seg', CATEGORIES], ['price', `Стоимость, ${CUR}`, 'number'],
     ['notes', 'Заметки', 'textarea', 2],
-  ], { source: 'Instagram' }, d => {
+  ], { source: 'Instagram', tone: 'на вы' }, d => {
     if (!d.person.trim()) return alert('Укажите имя клиента'), false;
     if (!d.date) return alert('Укажите дату и время съёмки'), false;
     // Повторный клиент: тот же ник/номер в том же канале, иначе то же имя
@@ -504,10 +567,12 @@ function newShoot() {
       || db.clients.find(x => x.name.trim().toLowerCase() === d.person.trim().toLowerCase());
     if (!c) { c = { id: uid(), created: day(), name: d.person.trim(), notes: '' }; db.clients.push(c); }
     setContact(c, d.source, d.handle || handleOf(c));
-    const o = { id: uid(), clientId: c.id, category: d.category || '', date: d.date, time: d.time, place: d.place, price: d.price, notes: d.notes, sent: {}, created: day() };
+    c.tone = d.tone || c.tone || 'на вы';
+    const o = { id: uid(), clientId: c.id, category: d.category || '', date: d.date, time: d.time, place: d.place, placeId: placeOf({ place: d.place })?.id || '', package: d.pkg || '', price: d.price, notes: d.notes, sent: {}, created: day() };
     db.orders.push(o);
     setTimeout(() => savedSheet(o), 50);
   });
+  attachPlacePicker($('#form')); attachPackages($('#form'));
 }
 // После записи: сразу предложить добавить съёмку в Календарь
 function savedSheet(o) {
@@ -526,6 +591,7 @@ function editShoot(o) {
   const top = `<div class="mut">${esc(contactLine(c))}</div><div class="quick">
     <a class="btn btn-sm btn-acc" href="${calLink(o)}" target="_blank">📅 В календарь</a>
     <button type="button" class="btn-sm" data-m="remind">Напомнить</button>
+    <button type="button" class="btn-sm" data-m="place">📍 Место</button>
     <button type="button" class="btn-sm" data-m="onsite">Я на месте</button>
     ${o.date && o.date <= t ? `<button type="button" class="btn-sm" data-m="give">${o.galleryUrl ? 'Сменить ссылку' : 'Выдать фото'}</button>` : ''}</div>`;
   openForm(c.name, [
@@ -533,11 +599,13 @@ function editShoot(o) {
     ['category', 'Вид съёмки', 'seg', CATEGORIES], ['price', `Стоимость, ${CUR}`, 'number'],
     ['galleryUrl', 'Ссылка на галерею', 'url'], ['galleryUntil', 'Галерея до', 'date'],
     ['notes', 'Заметки', 'textarea', 3],
-  ], o, d => { Object.assign(o, d); }, () => { db.orders = db.orders.filter(x => x !== o); }, top);
+  ], o, d => { Object.assign(o, d); o.placeId = placeOf({ place: d.place })?.id || ''; }, () => { db.orders = db.orders.filter(x => x !== o); }, top);
+  attachPlacePicker($('#form'));
+  const TITLES = { remind: 'Напомнить о съёмке', onsite: 'Я на месте', place: 'Место встречи' };
   $('#form').querySelectorAll('[data-m]').forEach(b => (b.onclick = () => {
     const m = b.dataset.m;
     if (m === 'give') return givePhotos(o);
-    sendOrder(o, m, m === 'remind' ? 'Напомнить о съёмке' : 'Я на месте', m === 'remind' ? 'remind' : '');
+    sendOrder(o, m, TITLES[m], m === 'remind' ? 'remind' : '');
   }));
 }
 // Блок 3: выдача фотографий — вставила ссылку Wfolio, CRM формирует сообщение и открывает отправку
@@ -561,11 +629,12 @@ function editClient(c) {
   openForm(isNew ? 'Новый клиент' : c.name, [
     ...(hist.length ? [['info', `${isRepeat(c) ? 'Повторный клиент' : 'Новый клиент'}, съёмок: ${hist.length}\n${hist.join('\n')}`]] : []),
     ['person', 'Имя', 'text'], ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или ссылка', 'handle'],
+    ['tone', 'Обращение', 'seg', ['на вы', 'на ты']],
     ['birthday', 'День рождения (если знаете; год можно любой)', 'date'],
     ['notes', 'Заметки (что любит, пожелания)', 'textarea', 3],
-  ], { ...c, person: c.name }, d => {
+  ], { ...c, person: c.name, tone: c.tone || 'на вы' }, d => {
     if (!d.person.trim()) return alert('Укажите имя'), false;
-    c.name = d.person.trim(); c.notes = d.notes; c.birthday = d.birthday; setContact(c, d.source, d.handle);
+    c.name = d.person.trim(); c.notes = d.notes; c.birthday = d.birthday; c.tone = d.tone || 'на вы'; setContact(c, d.source, d.handle);
     if (isNew) db.clients.push(Object.assign(c, { id: uid(), created: day() }));
   }, isNew ? null : () => {
     if (ordersOf(c.id).length && !confirm('У клиента есть съёмки, они тоже удалятся. Продолжить?')) return;
@@ -574,7 +643,7 @@ function editClient(c) {
   }, top);
   $('#form').querySelector('[data-m="bday"]')?.addEventListener('click', () => {
     const v = { имя: (c.name || '').split(' ')[0] };
-    sendSheet('Поздравить с днём рождения', c, fill(db.settings.templates.birthday, v), () => (c.bdaySent = day().slice(0, 4)), v);
+    sendSheet('Поздравить с днём рождения', c, db.settings.templates.birthday, () => (c.bdaySent = day().slice(0, 4)), v);
   });
 }
 // Блок «Мои ссылки»: добавить ссылку прямо с главной
@@ -736,12 +805,22 @@ const VIEWS = {
     const s = db.settings;
     const tplBlocks = TEMPLATE_GROUPS.map(([g, c, items]) => `<div class="card tblock" style="--c:${c}"><h3>${g}</h3>` +
       items.map(([k, name]) => `<label class="mut" style="display:block;margin-top:8px">${name}<textarea data-tpl="${k}" rows="4">${esc(s.templates[k])}</textarea></label>`).join('') + '</div>').join('');
+    const places = s.places.map((p, i) => `<div class="ctpl"><input data-pname="${i}" value="${esc(p.name)}" placeholder="Название места" autocomplete="off"><input data-phow="${i}" value="${esc(p.how)}" placeholder="Как найти: ориентир, вход" autocomplete="off"><input data-pmap="${i}" value="${esc(p.map)}" placeholder="Ссылка на карту (Google или Apple)" autocomplete="off"><input data-pphoto="${i}" value="${esc(p.photo)}" placeholder="Ссылка на фото места (необязательно)" autocomplete="off"><button class="btn-sm btn-ghost" data-act="del-place" data-i="${i}" style="justify-self:start">Удалить</button></div>`).join('');
     const custom = s.customTemplates.map((t, i) => `<div class="ctpl"><input data-ctitle="${i}" value="${esc(t.title)}" placeholder="Название шаблона" autocomplete="off"><textarea data-ctext="${i}" rows="4" placeholder="Текст. Можно {имя}">${esc(t.text)}</textarea><button class="btn-sm btn-ghost" data-act="del-tpl" data-i="${i}" style="justify-self:start">Удалить</button></div>`).join('');
     return `<div class="page-title"><h1>Настройки</h1></div>
       <div class="stack">
-        <p class="mut" style="margin:0 2px">Шаблоны сообщений. Подстановки: {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма}</p>
+        <div class="info" style="margin:0">Шаблоны сообщений. Подстановки: {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма} {карта} {образы}.
+«Ты/вы»: слова, которые отличаются, пишите в квадратных скобках [на вы|на ты], например «[напишите|напиши]». CRM возьмёт вариант по обращению клиента.</div>
         ${tplBlocks}
         <div class="card tblock" style="--c:var(--ink)"><h3>Мои шаблоны <button class="btn-sm" data-act="add-tpl">＋ Добавить</button></h3>${custom || '<div class="empty">Свои тексты появятся здесь. Выбрать их можно при отправке любого сообщения.</div>'}</div>
+        <div class="card"><h3>Пакеты и прайс</h3>
+          <p class="mut">По одному в строке: «Название | цена», например «Love story 1 час | 350». В записи выбираешь пакет, и цена подставляется сама.</p>
+          <textarea id="packages" rows="4" placeholder="Love story 1 час | 350">${esc(s.packages)}</textarea>
+        </div>
+        <div class="card"><h3>Мои локации <button class="btn-sm" data-act="add-place">＋ Добавить</button></h3>
+          <p class="mut">Места встречи. В записи выбираешь место кнопкой, а клиенту уходит красивая страница с картой ({карта} в шаблонах).</p>
+          ${places || '<div class="empty">Добавьте свои места</div>'}
+        </div>
         <div class="card"><h3>Праздники</h3>
           <p class="mut">По одному в строке: число и название, например «31.12 Новый год». За ${HOLIDAY_DAYS} дней CRM предложит разослать сертификаты.</p>
           <textarea id="holidays" rows="5">${esc(s.holidays)}</textarea>
@@ -781,19 +860,21 @@ document.addEventListener('click', e => {
   else if (d.give) givePhotos(db.orders.find(o => o.id === d.give));
   else if (d.expire) sendOrder(db.orders.find(o => o.id === d.expire), 'expiring', 'Галерея скоро закроется', 'expiring');
   else if (d.onsite) sendOrder(db.orders.find(o => o.id === d.onsite), 'onsite', 'Я на месте');
-  else if (d.q) { const q = queueCache.items[+d.q]; if (q) sendSheet(q.title, q.who, q.text, q.done, q.vars); }
+  else if (d.q) { const q = queueCache.items[+d.q]; if (q) sendSheet(q.title, q.who, q.tpl, q.done, q.vars); }
   else if (d.hol) {
     const [date, cid] = d.hol.split('|'), c = client(cid), h = queueCache.holidays.find(x => x.date === date);
     const v = { имя: c.name.split(' ')[0], праздник: h.name };
-    sendSheet(h.name, c, fill(db.settings.templates.holiday, v), () => { (db.settings.holidaySent[date] ||= []).push(cid); }, v);
+    sendSheet(h.name, c, db.settings.templates.holiday, () => { (db.settings.holidaySent[date] ||= []).push(cid); }, v);
   }
-  else if (d.comeback) { const c = client(d.comeback); sendSheet('Напомнить о себе', c, fill(db.settings.templates.comeback, { имя: c.name.split(' ')[0] }), () => (c.comebackSent = day())); }
-  else if (d.chat) { const c = client(d.chat); sendSheet('Написать', c, `${c.name.split(' ')[0]}, привет! `); }
+  else if (d.comeback) { const c = client(d.comeback); sendSheet('Напомнить о себе', c, db.settings.templates.comeback, () => (c.comebackSent = day())); }
+  else if (d.chat) { const c = client(d.chat); sendSheet('Написать', c, '{имя}, привет! '); }
   else if (d.copy) { navigator.clipboard?.writeText(d.copy).then(() => toast('Ссылка скопирована'), () => toast('Не получилось скопировать')); }
   else if (d.act === 'new-shoot') newShoot();
   else if (d.act === 'show-queue') listScreen('Отправить сегодня', homeLists.qRows, 'Сегодня отправлять нечего ✨');
   else if (d.act === 'show-remind') listScreen('Пора напомнить о себе', homeLists.rRows, 'Никого, все на связи');
   else if (d.act === 'add-link') addLink();
+  else if (d.act === 'add-place') { collectSettings(); db.settings.places.push({ id: uid(), name: '', how: '', map: '', photo: '' }); save(); render(); document.querySelector(`[data-pname="${db.settings.places.length - 1}"]`)?.scrollIntoView({ block: 'center' }); }
+  else if (d.act === 'del-place') { if (confirm('Удалить место?')) { collectSettings(); snap(); db.settings.places.splice(+d.i, 1); save(); render(); undoToast('Место удалено'); } }
   else if (d.act === 'add-tpl') { collectSettings(); db.settings.customTemplates.push({ id: uid(), title: '', text: '' }); save(); render(); document.querySelector(`[data-ctitle="${db.settings.customTemplates.length - 1}"]`)?.scrollIntoView({ block: 'center' }); }
   else if (d.act === 'del-tpl') { if (confirm('Удалить шаблон?')) { collectSettings(); snap(); db.settings.customTemplates.splice(+d.i, 1); save(); render(); undoToast('Шаблон удалён'); } }
   else if (d.act === 'new-client') editClient();
@@ -815,6 +896,11 @@ function collectSettings() {
   s.links = { my: v('#linksMy'), products: v('#linksProducts') };
   document.querySelectorAll('[data-tpl]').forEach(t => (s.templates[t.dataset.tpl] = t.value));
   s.customTemplates.forEach((t, i) => { t.title = v(`[data-ctitle="${i}"]`) ?? t.title; t.text = v(`[data-ctext="${i}"]`) ?? t.text; });
+  s.packages = v('#packages') ?? s.packages;
+  s.places.forEach((p, i) => {
+    p.name = (v(`[data-pname="${i}"]`) ?? p.name).trim(); p.how = v(`[data-phow="${i}"]`) ?? p.how;
+    for (const k of ['map', 'photo']) { let u = (v(`[data-p${k}="${i}"]`) ?? p[k]).trim(); if (u && !/^https?:\/\//.test(u)) u = 'https://' + u; p[k] = u; }
+  });
 }
 $('#importFile').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
