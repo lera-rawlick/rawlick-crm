@@ -193,7 +193,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · кнопка «Отправить», без белого окна'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
+const APP_VERSION = '30.11 · Instagram сразу в чат'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках».
@@ -401,17 +401,18 @@ function orderVars(o) {
   return { имя: (c.name || '').split(' ')[0], дата: fmtLong(o.date), время: o.time || '', место: o.place || '', ссылка: o.galleryUrl || '', до: fmtLong(o.galleryUntil), карта: placeLink(o) };
 }
 // Приложение с экрана «Домой» на iPhone. Там window.open с переходом в мессенджер оставляет пустое белое окно
-// (ошибка WebKit 199029, не исправлена), поэтому мессенджер открываем по его собственной схеме, в том же окне.
+// (ошибка WebKit 199029, не исправлена), поэтому Telegram и WhatsApp открываем по их собственной схеме, в том же окне.
 const HOME_APP = navigator.standalone === true;
 // Ссылка на чат. WhatsApp принимает текст сразу; Instagram и Telegram — только открыть чат, текст вставляется из буфера.
-// shortcut: схема Instagram открывает профиль, не чат (схемы чата по нику нет) — в профиле одна кнопка «Сообщение»
+// shortcut: Instagram всегда через ig.me (сразу чат), и в приложении с экрана «Домой» после него остаётся белое окно.
+// Схема instagram:// открывает только профиль, не чат — Лера выбрала чат (30.11). Появится схема чата по нику — перейти на неё.
 function chatUrl(contact, text) {
   const h = handleOf(contact).trim();
   if (!h) return '';
   const nick = encodeURIComponent(h), digits = h.replace(/\D/g, ''), msg = encodeURIComponent(text);
   if (contact.source === 'WhatsApp') return HOME_APP ? `whatsapp://send?phone=${digits}&text=${msg}` : `https://wa.me/${digits}?text=${msg}`;
   if (contact.source === 'Telegram') return HOME_APP ? `tg://resolve?${/^\+?\d+$/.test(h) ? 'phone=' + digits : 'domain=' + nick}` : `https://t.me/${nick}`;
-  return HOME_APP ? `instagram://user?username=${nick}` : `https://ig.me/m/${nick}`;
+  return `https://ig.me/m/${nick}`;
 }
 // Лист «Отправить»: текст можно поправить; нажатие копирует текст и открывает чат
 // Все шаблоны для выбора при отправке: из «Настроек» и свои
@@ -444,11 +445,10 @@ function sendSheet(title, contact, tpl, onSent = () => {}, vars = {}) {
     navigator.clipboard?.writeText(msg).catch(() => {}); // без await: открытие чата должно остаться в том же нажатии
     const url = chatUrl(contact, msg);
     snap(); onSent(); save(); // сохранение стартует до ухода в мессенджер: в фоне iPhone может приостановить страницу
-    if (url && HOME_APP) location.href = url; // схема мессенджера: страница остаётся, белого окна нет
+    if (url && !url.startsWith('http')) location.href = url; // схема мессенджера: страница остаётся, белого окна нет
     else if (url) window.open(url, '_blank');
     sheet.close(); render();
     undoToast(url && contact.source === 'WhatsApp' ? 'Открыла WhatsApp, нажмите «Отправить»'
-      : url && HOME_APP && contact.source === 'Instagram' ? 'Текст скопирован: в профиле нажмите «Сообщение» и вставьте'
       : 'Текст скопирован, вставьте его в чат');
   };
   sheet.open();
