@@ -24,6 +24,7 @@ a{color:var(--acc)}
 h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--card2);color:var(--ink);text-decoration:none;display:inline-block;text-align:center}
 .btn-acc{background:var(--acc);color:var(--acc-ink);font-weight:650}
+.btn-go{background:var(--ok);color:#06210f;font-weight:700}
 .btn-ghost{background:transparent;border:1px solid var(--line)}
 .btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
 .btn-big{width:100%;padding:16px;font-size:17px;border-radius:var(--r)}
@@ -85,6 +86,13 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px}
 .toolbar{display:flex;gap:8px;margin-bottom:14px}
 details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .links .row .main{cursor:default}
+.fold{border-top:1px solid var(--line)}
+.fold:first-of-type{border-top:0}
+.fold summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:600;font-size:15px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:'›';color:var(--acc);font-size:22px;line-height:1;transform:rotate(90deg);transition:transform .2s}
+.fold[open] summary::after{transform:rotate(-90deg)}
+.fold summary .mut{margin-left:auto;margin-right:12px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:-6px 2px 14px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 
@@ -94,9 +102,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
 
 /* Формы в нижнем листе (без размытия фона — оно тормозит iPhone) */
-dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px;width:min(560px,100vw);max-height:92vh;box-shadow:0 20px 60px #000a}
-dialog::backdrop{background:#000c}
-@media (max-width:760px){dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+/* Шторка — обычный слой, а не <dialog>: в iPhone-приложении с экрана «Домой» поля внутри <dialog> залипали и не принимали ввод */
+#dlg{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center}
+#dlg>form{background:var(--card);color:var(--ink);border-radius:22px;width:min(560px,100vw);max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 20px 60px #000a}
+@media (max-width:760px){#dlg{align-items:flex-end}#dlg>form{width:100vw;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
 form.sheet{padding:20px 18px;display:grid;gap:12px}
 form.sheet h2{font-size:20px;margin-bottom:2px}
 form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
@@ -132,7 +141,7 @@ form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
   <span id="status" data-act="retry"></span>
 </header>
 <main id="main" hidden></main>
-<dialog id="dlg"><form id="form" class="sheet" method="dialog"></form></dialog>
+<div id="dlg" hidden><form id="form" class="sheet" novalidate></form></div>
 <div id="toast" hidden></div>
 <input type="file" id="importFile" accept=".json" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
@@ -260,6 +269,12 @@ const handleOf = c => (c && c[CH_FIELD[c.source]]) || '';
 // Как показать контакт: «Instagram · @anna.k» / «WhatsApp · +995…»
 function contactLine(c) { const h = handleOf(c); return c.source ? `${c.source}${h ? ' · ' + (c.source === 'WhatsApp' ? h : '@' + h) : ''}` : ''; }
 const initials = name => (name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+// Шторка с формой: показать/скрыть слой, пока она открыта — страница под ней не прокручивается
+const sheet = {
+  open() { $('#dlg').hidden = false; document.body.style.overflow = 'hidden'; $('#form').scrollTop = 0; },
+  close() { $('#dlg').hidden = true; document.body.style.overflow = ''; },
+  get isOpen() { return !$('#dlg').hidden; },
+};
 function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
 // Ник или номер из того, что вставили: ник, @ник, ссылка instagram.com/… или t.me/…, wa.me/…, номер
 function parseHandle(source, v) {
@@ -303,18 +318,18 @@ function sendSheet(title, contact, text, onSent = () => {}) {
     <div class="mut">${esc(contact.name || '')}${contactLine(contact) ? ' · ' + esc(contactLine(contact)) : ''}</div>
     <textarea name="text" rows="8">${esc(text)}</textarea>
     <div class="actions"><button type="button" class="btn-ghost" id="sCancel">Отмена</button><button type="button" class="btn-ghost" id="sDone">Уже отправила</button><button class="btn-acc grow">${chatUrl(contact, '') ? 'Отправить в ' + esc(contact.source) : 'Скопировать текст'}</button></div>`;
-  $('#sCancel').onclick = () => $('#dlg').close();
-  $('#sDone').onclick = () => { onSent(); save(); $('#dlg').close(); render(); };
+  $('#sCancel').onclick = () => sheet.close();
+  $('#sDone').onclick = () => { onSent(); save(); sheet.close(); render(); };
   f.onsubmit = e => {
     e.preventDefault();
     const msg = f.text.value;
     navigator.clipboard?.writeText(msg).catch(() => {}); // без await: открытие чата должно остаться в том же нажатии
     const url = chatUrl(contact, msg);
     if (url) window.open(url, '_blank');
-    onSent(); save(); $('#dlg').close(); render();
+    onSent(); save(); sheet.close(); render();
     toast(url && contact.source === 'WhatsApp' ? 'Открыла WhatsApp, нажмите «Отправить»' : 'Текст скопирован, вставьте его в чат');
   };
-  $('#dlg').showModal();
+  sheet.open();
 }
 const sendOrder = (o, key, title, mark) => sendSheet(title, client(o.clientId), fill(db.settings.templates[key], orderVars(o)), mark ? () => (o.sent[mark] = day()) : undefined);
 
@@ -370,8 +385,8 @@ function openForm(title, fields, obj, onSave, onDel, top = '') {
     else input = `<input name="${k}" type="${type}" autocomplete="off" value="${esc(obj[k])}"${type === 'number' ? ' min="0" step="any" inputmode="decimal"' : ''}>`;
     return `<label>${esc(label)}${input}</label>`;
   }).join('') + `<div class="actions">${onDel ? '<button type="button" class="btn-ghost" id="fDel" style="color:var(--warn)">Удалить</button>' : ''}<button type="button" class="btn-ghost" id="fCancel">Отмена</button><button class="btn-acc grow">Сохранить</button></div>`;
-  $('#fCancel').onclick = () => $('#dlg').close();
-  if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить безвозвратно?')) { onDel(); save(); $('#dlg').close(); render(); } };
+  $('#fCancel').onclick = () => sheet.close();
+  if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить безвозвратно?')) { onDel(); save(); sheet.close(); render(); } };
   // Подсказка в поле контакта меняется вместе с выбранным каналом
   const hint = () => { const h = f.elements.handle, s = f.querySelector('input[name=source]:checked'); if (h && s) h.placeholder = CH_HINT[s.value]; };
   f.querySelectorAll('input[name=source]').forEach(r => (r.onchange = hint)); hint();
@@ -383,9 +398,9 @@ function openForm(title, fields, obj, onSave, onDel, top = '') {
       data.date = d; data.time = tm === '00:00' ? '' : tm; // 00:00 значит «время не указано»
     }
     if (onSave(data) === false) return; // валидация не прошла — форму не закрываем
-    save(); $('#dlg').close(); render();
+    save(); sheet.close(); render();
   };
-  $('#dlg').showModal();
+  sheet.open();
 }
 // Записать контакт: канал + ник/номер (из ссылки тоже) в поле этого канала
 function setContact(c, source, handle) {
@@ -424,9 +439,9 @@ function savedSheet(o) {
     <a class="btn btn-acc btn-big" id="calBtn" href="${calLink(o)}" target="_blank">📅 Добавить в Календарь</a>
     <div class="mut">Напоминание придёт в день съёмки в 10:00.</div>
     <button type="button" class="btn-ghost" id="okBtn">Готово</button>`;
-  $('#okBtn').onclick = () => $('#dlg').close();
+  $('#okBtn').onclick = () => sheet.close();
   $('#form').onsubmit = e => e.preventDefault();
-  $('#dlg').showModal();
+  sheet.open();
 }
 function editShoot(o) {
   const c = client(o.clientId), t = day();
@@ -523,10 +538,12 @@ function shootRow(o, btns = '') {
 function parseLinks(text) {
   return (text || '').split('\n').map(l => l.split('|').map(s => s.trim())).filter(([t, u]) => t && /^https?:\/\//.test(u || ''));
 }
-function linksCard(title, text) {
-  const rows = parseLinks(text).map(([t, u]) => `<div class="row"><div class="main"><div class="t">${esc(t)}</div><div class="handle">${esc(u.replace(/^https?:\/\//, ''))}</div></div>
+// Раскрывающийся список ссылок внутри блока «Мои ссылки»
+function linksGroup(title, text) {
+  const items = parseLinks(text);
+  const rows = items.map(([t, u]) => `<div class="row"><div class="main"><div class="t">${esc(t)}</div><div class="handle">${esc(u.replace(/^https?:\/\//, ''))}</div></div>
     <div class="btns"><a class="btn btn-sm" href="${esc(u)}" target="_blank">Открыть</a><button class="btn-sm btn-acc" data-copy="${esc(u)}">Копировать</button></div></div>`);
-  return `<div class="card links"><h3>${title}</h3>${list(rows, 'Добавьте ссылки в «Настройках»')}</div>`;
+  return `<details class="fold"><summary>${title} <span class="mut">${items.length}</span></summary>${list(rows, 'Добавьте ссылки в «Настройках»')}</details>`;
 }
 
 const VIEWS = {
@@ -541,12 +558,12 @@ const VIEWS = {
       ...holidays.map(h => `<div class="row"><div class="avatar cert">🎁</div><div class="main"><div class="t">${esc(h.name)} через ${h.days} дн.</div><div class="mut">предложить сертификат, осталось ${h.left.length}</div>
         <details><summary>Кому отправить</summary>${h.left.map(c => `<div class="row"><div class="main"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div></div><button class="btn-sm btn-acc" data-hol="${h.date}|${c.id}">Отправить</button></div>`).join('')}</details></div></div>`),
     ];
-    return `<button class="btn-acc btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
+    return `<button class="btn-go btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
       <div class="stack">
         <div class="card"><h3>Съёмки впереди <span>${upcoming.length}</span></h3>${list(upcoming.map(o => shootRow(o, o.date === t ? `<button class="btn-sm" data-onsite="${o.id}">Я на месте</button>` : '')), 'Пока ничего не запланировано')}</div>
         <div class="card"><h3>Отправить сегодня <span>${items.length + holidays.length}</span></h3>${list(qRows, 'Сегодня отправлять нечего ✨')}</div>
         <div class="card"><h3>Пора напомнить о себе <span>${remind.length}</span></h3>${list(remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div><button class="btn-sm btn-acc" data-comeback="${c.id}">Написать</button></div>`), 'Никого, все на связи')}</div>
-        <div class="stack two">${linksCard('Мои ссылки', db.settings.links.my)}${linksCard('Мои продукты', db.settings.links.products)}</div>
+        <div class="card links"><h3>Мои ссылки</h3>${linksGroup('Персональные ссылки', db.settings.links.my)}${linksGroup('Мои продукты', db.settings.links.products)}</div>
       </div>`;
   },
   shoots() {
@@ -632,7 +649,7 @@ function render() {
 // ===== События (делегирование) =====
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-chat],[data-onsite],[data-comeback],[data-copy]');
-  if (!el || e.target.closest('dialog,summary') || (e.target.closest('a') && !el.dataset.copy)) return;
+  if (!el || e.target.closest('#dlg,summary') || (e.target.closest('a') && !el.dataset.copy)) return;
   const d = el.dataset;
   if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); }
   else if (d.sf) { shootFilter = d.sf; render(); }
@@ -686,6 +703,9 @@ async function logout() {
   db = null; dirty = false; showLogin();
 }
 
+// Нажатие на затемнение вокруг шторки закрывает её
+$('#dlg').onclick = e => { if (e.target.id === 'dlg') sheet.close(); };
+
 // ===== Вход и запуск =====
 function showLogin(msg = '') {
   $('#login').hidden = false; document.querySelector('header').hidden = true; $('#main').hidden = true;
@@ -717,7 +737,7 @@ $('#loginForm').onsubmit = async e => {
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !db) return;
   if (dirty) return save();             // сначала отправить своё
-  if ($('#dlg').open) return;           // не сбивать открытую форму
+  if (sheet.isOpen) return;           // не сбивать открытую форму
   try { await load(); render(); } catch (e) { console.error('refresh failed', e); }
 });
 window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
