@@ -13,7 +13,7 @@ const db = {
   ],
 };
 
-Deno.test('buildIcs: событие со временем — UTC, 2 часа, место, два напоминания', () => {
+Deno.test('buildIcs: событие со временем — UTC, 2 часа, место, одно напоминание в 10:00', () => {
   const ics = buildIcs(db, now);
   assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
   assert.match(ics, /END:VCALENDAR\r\n$/);
@@ -21,8 +21,10 @@ Deno.test('buildIcs: событие со временем — UTC, 2 часа, �
   assert.ok(ics.includes('DTEND:20261203T160000Z'));
   assert.ok(ics.includes('SUMMARY:📷 Анна · Love story'));
   assert.ok(ics.includes('LOCATION:Старый город\\, у фонтана'));
-  assert.ok(ics.includes('TRIGGER;VALUE=DATE-TIME:20261203T050000Z')); // 9:00 Батуми
-  assert.ok(ics.includes('TRIGGER:-PT2H'));
+  assert.ok(ics.includes('TRIGGER;VALUE=DATE-TIME:20261203T060000Z')); // 10:00 Батуми
+  assert.ok(!ics.includes('TRIGGER:-PT2H'));
+  const ev = ics.split('BEGIN:VEVENT').find(e => e.includes('UID:o1@'))!;
+  assert.equal((ev.match(/BEGIN:VALARM/g) || []).length, 1);
 });
 
 Deno.test('buildIcs: без времени — событие на весь день, одно утреннее напоминание', () => {
@@ -52,4 +54,12 @@ Deno.test('escapeText и fold', () => {
 Deno.test('buildIcs: пустая база — валидный пустой календарь', () => {
   const ics = buildIcs({}, now);
   assert.ok(ics.includes('BEGIN:VCALENDAR') && ics.includes('END:VCALENDAR') && !ics.includes('VEVENT'));
+});
+
+Deno.test('buildIcs: onlyId — только одна съёмка, даже старая', () => {
+  const one = buildIcs(db, now, 'o1');
+  assert.equal((one.match(/BEGIN:VEVENT/g) || []).length, 1);
+  assert.ok(one.includes('UID:o1@'));
+  assert.ok(buildIcs(db, now, 'o3').includes('UID:o3@'));
+  assert.ok(!buildIcs(db, now, 'нет').includes('VEVENT'));
 });

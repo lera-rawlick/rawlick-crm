@@ -1,5 +1,5 @@
 // Построение календаря (iCalendar, RFC 5545) из базы CRM — чистая логика без сети, проверяется `deno test`.
-// Каждая съёмка с датой — событие; напоминания в 9:00 в день съёмки и за 2 часа до начала.
+// Каждая съёмка с датой — событие; одно напоминание в 10:00 в день съёмки.
 
 type Client = { id: string; name?: string; source?: string; ig?: string; tg?: string; wa?: string };
 type Order = { id: string; clientId: string; category?: string; kind?: string; date?: string; time?: string; place?: string; price?: string | number };
@@ -7,7 +7,7 @@ export type DB = { clients?: Client[]; orders?: Order[] };
 
 const TZ_OFFSET_H = 4;    // Батуми: UTC+4 круглый год, перехода на летнее время нет
 const SHOOT_HOURS = 2;    // длительность события по умолчанию
-const MORNING_HOUR = 9;   // утреннее напоминание в день съёмки
+const MORNING_HOUR = 10;  // единственное напоминание: в 10:00 в день съёмки
 const KEEP_DAYS = 365;    // прошедшие съёмки старше года в календарь не отдаём
 const CH_FIELD: Record<string, keyof Client> = { Instagram: 'ig', Telegram: 'tg', WhatsApp: 'wa' };
 
@@ -39,7 +39,8 @@ export function fold(line: string): string {
   return out.join('\r\n ');
 }
 
-export function buildIcs(db: DB, now: Date): string {
+// onlyId — отдать одну съёмку (кнопка «В календарь» в CRM), без него — все съёмки
+export function buildIcs(db: DB, now: Date, onlyId?: string): string {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const oldest = new Date(now.getTime() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
   const clients = new Map((db.clients ?? []).map(c => [c.id, c]));
@@ -49,7 +50,8 @@ export function buildIcs(db: DB, now: Date): string {
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
   ];
   for (const o of db.orders ?? []) {
-    if (!o.date || !/^\d{4}-\d{2}-\d{2}$/.test(o.date) || o.date < oldest) continue;
+    if (onlyId && o.id !== onlyId) continue;
+    if (!o.date || !/^\d{4}-\d{2}-\d{2}$/.test(o.date) || (!onlyId && o.date < oldest)) continue;
     const c = clients.get(o.clientId) ?? { id: '', name: 'Клиент' };
     const kind = o.category || o.kind || 'съёмка';
     const contact = c.source ? `${c.source}: ${c[CH_FIELD[c.source]] ?? ''}` : '';
@@ -68,7 +70,6 @@ export function buildIcs(db: DB, now: Date): string {
     const alarm = (trigger: string, text: string) => lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(text)}`, trigger, 'END:VALARM');
     const where = o.place ? `, ${o.place}` : '';
     alarm(`TRIGGER;VALUE=DATE-TIME:${utc(o.date, MORNING_HOUR, 0)}`, `Сегодня съёмка: ${c.name ?? ''}${timed ? ' в ' + o.time : ''}${where}`);
-    if (timed) alarm('TRIGGER:-PT2H', `Через 2 часа съёмка: ${c.name ?? ''}${where}`);
     lines.push('END:VEVENT');
   }
   lines.push('END:VCALENDAR');
