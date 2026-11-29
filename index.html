@@ -192,7 +192,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · значки соцсетей'; // видна в панели диагностики (?debug)
+const APP_VERSION = '30.11 · автообновление'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -754,6 +754,7 @@ const VIEWS = {
         </div>
         <button class="btn-acc btn-big" data-act="save-settings">Сохранить настройки</button>
         <div class="card"><div class="actions"><button class="btn-sm grow" data-act="export">Скачать копию</button><button class="btn-sm grow" data-act="import">Загрузить копию</button></div></div>
+        <p class="mut" style="text-align:center;margin:0">Версия: ${APP_VERSION}</p>
       </div>`;
   },
 };
@@ -846,7 +847,19 @@ async function start() {
   dbg('start: сессия ' + (session ? 'есть' : 'нет'));
   if (!session) return showLogin();
   try { await load(); } catch (e) { dbg('load: ' + e.message); return showLogin('Не удалось загрузить данные: ' + e.message); }
-  dbg('start: данные загружены'); showApp();
+  dbg('start: данные загружены'); showApp(); checkUpdate();
+}
+// Автообновление: iPhone (особенно приложение с экрана «Домой») держит старую копию страницы до 10 минут.
+// Берём страницу с сервера в обход кэша (cache: 'reload' заодно обновляет кэш) и, если версия новее, перезагружаемся.
+async function checkUpdate() {
+  try {
+    const html = await (await fetch(location.pathname, { cache: 'reload' })).text();
+    const fresh = html.match(/const APP_VERSION = '([^']+)'/)?.[1];
+    if (!fresh || fresh === APP_VERSION) return;
+    if (sessionStorage.getItem('crm-updated-to') === fresh) return; // уже перезагружались ради неё — не зацикливаться
+    sessionStorage.setItem('crm-updated-to', fresh);
+    if (!dirty && !sheet.isOpen) location.reload(); // не перебивать несохранённое и открытую форму
+  } catch (e) { dbg('checkUpdate: ' + e.message); }
 }
 $('#loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -861,6 +874,7 @@ $('#loginForm').onsubmit = async e => {
 // Вернулись в приложение (телефон из фона) — подтянуть изменения с другого устройства
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !db) return;
+  checkUpdate();
   if (dirty) return save();             // сначала отправить своё
   if (sheet.isOpen) return;           // не сбивать открытую форму
   try { await load(); render(); } catch (e) { console.error('refresh failed', e); }
