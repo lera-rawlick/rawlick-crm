@@ -19,7 +19,11 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 /* manipulation убирает задержку и двойной тап для зума — касания срабатывают с первого раза */
-body{padding-bottom:calc(84px + env(safe-area-inset-bottom));touch-action:manipulation}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+/* manipulation только на кнопках: убирает задержку тапа, но не трогает поля ввода */
+button,.btn,.chip,summary,nav.tabs button{touch-action:manipulation}
+/* поля всегда принимают выделение и ввод (на iPhone без этого их может «заблокировать» унаследованный user-select) */
+input,textarea,select{-webkit-user-select:text;user-select:text;touch-action:auto}
 a{color:var(--acc)}
 h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--card2);color:var(--ink);text-decoration:none;display:inline-block;text-align:center}
@@ -158,7 +162,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · форма отдельным экраном'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
+const APP_VERSION = '30.11 · поля + диагностика'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -740,6 +744,25 @@ document.addEventListener('visibilitychange', async () => {
   try { await load(); render(); } catch (e) { console.error('refresh failed', e); }
 });
 window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+// ===== Диагностика касаний: открыть сайт с ?debug в адресе =====
+// Панель вверху показывает, какой элемент оказался под пальцем, получило ли поле фокус и ошибки JS.
+// Панель не перехватывает касания (pointer-events:none). Нужна, чтобы найти причину залипания полей на iPhone.
+if (/[?&]debug\b/.test(location.search)) {
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;left:6px;right:6px;top:calc(6px + env(safe-area-inset-top));z-index:99;margin:0;padding:8px;font:11px/1.35 ui-monospace,monospace;background:#000d;color:#7f7;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';
+  document.body.appendChild(box);
+  const lines = [`v ${APP_VERSION} | standalone=${navigator.standalone === true} | ${navigator.userAgent.match(/OS [\d_]+/)?.[0] || ''}`];
+  const log = t => { lines.push(t); while (lines.length > 12) lines.splice(1, 1); box.textContent = lines.join('\n'); };
+  const desc = el => el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.name ? '[' + el.name + ']' : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}` : 'null';
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; log(`touch ${Math.round(t.clientX)},${Math.round(t.clientY)} → ${desc(document.elementFromPoint(t.clientX, t.clientY))} (target ${desc(e.target)})`); }, { capture: true, passive: true });
+  document.addEventListener('click', e => log(`click → ${desc(e.target)} prevented=${e.defaultPrevented}`), true);
+  document.addEventListener('focusin', e => log(`FOCUS ${desc(e.target)}`));
+  document.addEventListener('focusout', e => log(`blur ${desc(e.target)}`));
+  window.addEventListener('error', e => log(`ERROR ${e.message} @${e.lineno}`));
+  window.addEventListener('unhandledrejection', e => log(`REJECT ${e.reason?.message || e.reason}`));
+  box.textContent = lines.join('\n');
+}
 
 start();
 </script>
