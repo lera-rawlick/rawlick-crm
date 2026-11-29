@@ -6,9 +6,8 @@
 <title>RAWLICK CRM</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<!-- Непрозрачная статус-строка: с black-translucent в приложении с экрана «Домой» касания промахивались мимо полей ввода -->
+<!-- Веб-приложение задаётся только manifest.json (display: standalone), без устаревшего apple-mobile-web-app-capable:
+     на iOS 18 в режиме веб-приложения поля получали фокус, но клавиатура не появлялась (проверка 30.11 — диагностикой) -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="CRM">
 <meta name="theme-color" content="#121116">
@@ -163,7 +162,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · вход без блокировки'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
+const APP_VERSION = '30.11 · manifest без apple-тега'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -777,6 +776,10 @@ if (debugOn) {
   document.addEventListener('focusin', e => log(`FOCUS ${desc(e.target)}`));
   document.addEventListener('focusout', e => log(`blur ${desc(e.target)}`));
   window.addEventListener('error', e => log(`ERROR ${e.message} @${e.lineno}`));
+  // Появилась ли клавиатура: при её показе видимая высота (visualViewport) заметно уменьшается
+  const vv = window.visualViewport, h0 = vv ? Math.round(vv.height) : 0;
+  vv?.addEventListener('resize', () => log(`экран ${h0}→${Math.round(vv.height)} ${vv.height < h0 - 120 ? '(КЛАВИАТУРА ЕСТЬ)' : ''}`));
+  document.addEventListener('beforeinput', e => log(`ввод: ${e.inputType}`));
   window.addEventListener('unhandledrejection', e => log(`REJECT ${e.reason?.message || e.reason}`));
   window.__dbg = log;
   // «пульс»: если число перестаёт расти — страница зависла (занят основной поток)
