@@ -2,134 +2,185 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RAWLICK CRM</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CRM">
-<meta name="theme-color" content="#b5533c">
+<meta name="theme-color" content="#0d0d0f">
 <style>
+/* Только тёмная тема — так попросила Лера */
+:root{--bg:#0d0d0f;--card:#17171b;--card2:#1f1f25;--line:#2a2a31;--ink:#f2efe9;--mut:#8d8a93;--acc:#e0795a;--acc2:#f0a07f;--ok:#6fcf97;--warn:#f2c14e;--r:16px;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-:root{--bg:#f6f4f1;--card:#fff;--ink:#1d1b19;--mut:#7a746d;--line:#e6e1da;--acc:#b5533c;--ok:#3d7a57;--warn:#c58a1b;--soft:#f1ece6}
-@media (prefers-color-scheme:dark){:root{--bg:#141312;--card:#1e1c1a;--ink:#eee9e3;--mut:#9a938b;--line:#33302c;--acc:#e07a5f;--ok:#6fbf8f;--warn:#e0b04a;--soft:#272421}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
-header h1{font-size:17px;letter-spacing:.08em;margin:0 12px 0 0}
-nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-nav button{background:none;border:0;padding:7px 11px;border-radius:8px;color:var(--mut);cursor:pointer;font:inherit}
-nav button.on{background:var(--soft);color:var(--ink);font-weight:600}
-main{max-width:1200px;margin:0 auto;padding:16px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-button.danger{color:var(--acc)}
-button.small{padding:3px 8px;font-size:13px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.card h3{margin:0 0 8px;font-size:14px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.item{padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
-.item:first-of-type{border-top:0}
-.item b{font-weight:600}
-.mut{color:var(--mut);font-size:13px}
-.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mut);margin-right:4px}
-.tag.biz{color:var(--acc)} .tag.rep{color:var(--ok)} .tag.warn{color:var(--warn)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.chip{border-radius:99px;padding:4px 11px;font-size:13px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-input,select,textarea{font:inherit;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.toolbar input{width:220px}
-.board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
-.col{background:var(--soft);border-radius:12px;padding:8px;min-height:120px}
-.col h4{margin:2px 4px 8px;font-size:13px;color:var(--mut)}
-.col .card{margin-bottom:8px;padding:9px 10px;cursor:pointer}
-.col select{margin-top:6px;padding:3px 6px;font-size:13px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--mut);font-weight:600;border-top:0;background:var(--soft)}
-tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
-.links a{color:var(--acc);text-decoration:none;margin-right:8px;font-size:13px}
-.bar{height:6px;background:var(--acc);border-radius:3px;opacity:.75}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:0}
-dialog::backdrop{background:#0006}
-form{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-form h2{grid-column:1/-1;margin:0 0 4px;font-size:18px}
-form label{font-size:12px;color:var(--mut);display:grid;gap:3px}
-form label.wide,form .row,form .sep{grid-column:1/-1}
-form .sep{border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-form .row{display:flex;gap:8px;margin-top:6px}
-.empty{color:var(--mut);font-size:14px;padding:6px 0}
-.big{font-size:24px;font-weight:700}
-.login{grid-template-columns:1fr;max-width:360px;margin:14vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
-#status{color:var(--warn);font-size:13px;cursor:pointer}
-@media (max-width:600px){
-  form{grid-template-columns:1fr}.toolbar input{width:100%}
-  header h1{flex:1} /* логотип и кнопки в первой строке, вкладки — второй строкой с прокруткой */
-  nav{order:5;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}
-  nav button{white-space:nowrap}
-  input,select,textarea{font-size:16px} /* меньше 16px — iPhone приближает страницу при касании поля */
-  .clients-table th:nth-child(n+4),.clients-table td:nth-child(n+4){display:none}
-  .login{margin:8vh 16px 0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:var(--acc2)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--card2);color:var(--ink)}
+button:active{transform:scale(.98)}
+.btn-acc{background:var(--acc);color:#1a0f0b;font-weight:650}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn-big{width:100%;padding:16px;font-size:17px;border-radius:var(--r)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+textarea{resize:vertical}
+
+/* Шапка (Мак) и нижняя панель вкладок (телефон) */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top));background:rgba(13,13,15,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .logo{font-weight:800;letter-spacing:.14em;font-size:14px}
+header .logo span{color:var(--acc)}
+#status{color:var(--warn);font-size:13px;cursor:pointer;margin-left:auto}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{background:none;color:var(--mut);display:flex;align-items:center;gap:7px;padding:8px 12px;font-size:14px}
+nav.tabs button.on{color:var(--ink);background:var(--card2)}
+nav.tabs svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1100px;margin:0 auto;padding:20px 16px}
+@media (max-width:760px){
+  /* без backdrop-filter: иначе шапка становится опорой для position:fixed и панель вкладок прилипает к ней */
+  header{padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:rgba(23,23,27,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  nav.tabs button{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px;flex:1}
+  nav.tabs button.on{background:none;color:var(--acc)}
+  main{padding:16px 14px}
 }
+@media (min-width:761px){body{padding-bottom:24px}}
+
+/* Карточки и списки */
+.page-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 16px}
+.page-title h1{font-size:26px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card>h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:10px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.card>h3+.row,.list>.row:first-child{border-top:0}
+.row .main{flex:1;min-width:0;cursor:pointer}
+.row .t{font-weight:600}
+.mut{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);font-size:14px;padding:6px 0}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--mut);margin-right:4px;vertical-align:1px;white-space:nowrap}
+.tag.acc{color:var(--acc2);background:rgba(224,121,90,.12)}
+.tag.ok{color:var(--ok);background:rgba(111,207,151,.12)}
+.tag.warn{color:var(--warn);background:rgba(242,193,78,.12)}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3a2a26,#24242b);display:grid;place-items:center;font-weight:700;color:var(--acc2);flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border-radius:99px;padding:7px 13px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar{display:flex;gap:8px;margin-bottom:14px}
+.toolbar input{flex:1}
+.queue .row .when{font-size:12px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
+
+/* Статистика */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:14px}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+.bars div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--acc2),var(--acc));min-height:3px}
+.bars span{font-size:11px;color:var(--mut)}
+.meter{height:6px;border-radius:3px;background:var(--card2);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+
+/* Формы в нижнем листе */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px;width:min(560px,100vw);max-height:92vh;box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+@media (max-width:760px){dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+form.sheet{padding:20px 18px;display:grid;gap:12px}
+form.sheet h2{font-size:20px;margin-bottom:2px}
+form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px}
+.seg span{display:inline-block;padding:9px 13px;border-radius:11px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer}
+.seg input:checked+span{background:var(--acc);border-color:var(--acc);color:#1a0f0b;font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--acc2)}
+.actions{display:flex;gap:8px;margin-top:6px}
+.actions .grow{flex:1}
+.info{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut);white-space:pre-line}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 8px 30px #0008;max-width:90vw;text-align:center}
+.login{max-width:380px;margin:16vh auto 0}
+@media (max-width:760px){.login{margin:10vh 16px 0}}
 </style>
 </head>
 <body>
 <section id="login" hidden>
-  <form id="loginForm" class="login">
-    <h2>RAWLICK CRM</h2>
+  <form id="loginForm" class="sheet card login">
+    <h2><span style="letter-spacing:.14em">RAWLICK</span> <span style="color:var(--acc)">CRM</span></h2>
     <label>Почта<input name="email" type="email" autocomplete="username" required></label>
     <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="primary">Войти</button>
+    <button class="btn-acc btn-big">Войти</button>
     <div id="loginMsg" class="mut"></div>
   </form>
 </section>
 <header hidden>
-  <h1>RAWLICK CRM</h1>
-  <nav id="nav"></nav>
+  <div class="logo">RAWLICK <span>CRM</span></div>
+  <nav class="tabs" id="nav"></nav>
   <span id="status" data-act="retry"></span>
-  <button class="primary" data-act="new-lead">+ Заявка</button>
-  <button data-act="menu" title="Данные">⋯</button>
 </header>
 <main id="main" hidden></main>
-<dialog id="dlg"><form id="form" method="dialog"></form></dialog>
+<dialog id="dlg"><form id="form" class="sheet" method="dialog"></form></dialog>
+<div id="toast" hidden></div>
 <input type="file" id="importFile" accept=".json" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+
 <script>
-// ===== Справочники системы =====
-// Справочники продублированы в supabase/functions/crm-voice/core.ts (голосовые заявки) — меняй в обоих местах.
-// Категория — у каждой съёмки (у одного клиента может быть и Love story, и Семейная).
-// «Новый / повторный» у клиента не выбирается, а считается по числу съёмок.
-const CATEGORIES = ['Индивидуальная женская', 'Индивидуальная мужская', 'Love story', 'Семейная', 'Мероприятие', 'Интерьер', 'Сертификат'];
-const SOURCES = ['Instagram', 'WhatsApp', 'Telegram', 'Сарафан', 'Сертификат', 'Другое'];
-// Какое поле контакта открывается при выборе источника
-const SOURCE_FIELD = { Instagram: 'ig', WhatsApp: 'wa', Telegram: 'tg', 'Сарафан': 'referrer' };
-// Воронка заказа: от первого сообщения до сдачи фото
-const STAGES = ['Заявка', 'Договорились', 'Предоплата', 'Отснято', 'Обработка', 'Сдано'];
-const CUR = '₾';            // валюта цен
-const REMIND_DAYS = 180;    // через сколько дней без съёмок напомнить клиенту о себе
+// ===== Справочники =====
+// Списки продублированы в supabase/functions/crm-voice/core.ts (голосовые заявки) — меняй в обоих местах.
+const CATEGORIES = ['Индивидуальная женская', 'Индивидуальная мужская', 'Love story', 'Семейная', 'Мероприятие', 'Квартира'];
+// Канал — где общаемся с клиентом; через него же уходят сообщения
+const CHANNELS = ['Instagram', 'Telegram', 'WhatsApp'];
+const CH_FIELD = { Instagram: 'ig', Telegram: 'tg', WhatsApp: 'wa' };
+const CH_HINT = { Instagram: 'ник, например anna.k', Telegram: 'ник, например anna_k', WhatsApp: 'номер, например +995 555 12 34 56' };
+const CUR = '₾';
+const REMIND_DAYS = 180;      // «пора напомнить о себе», если столько дней без съёмок
+const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
+const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
+const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
+// Шаблоны по умолчанию; Лера правит их в «Настройках» (хранятся в db.settings.templates)
+const DEFAULT_TEMPLATES = {
+  remind: 'Здравствуйте, {имя}! Напоминаю, что сегодня у нас фотосессия в {время}. Место встречи — {место}. До встречи! 🤍\nЛера',
+  gallery: 'Здравствуйте, {имя}! Ваши фотографии готовы 🤍\n\n{ссылка}\n\nГалерея доступна в течение месяца — до {до}. Пожалуйста, скачайте фотографии за это время: после закрытия галереи восстановить их не получится.\n\nБуду рада вашему отзыву!\nЛера',
+  expiring: 'Здравствуйте, {имя}! Напоминаю, что галерея с вашими фотографиями закроется через 3 дня — {до}. Успейте скачать фотографии: {ссылка}\nЛера',
+  cert: 'Здравствуйте, {имя}! Напоминаю, что подарочный сертификат №{номер} на {сумма} действует до {до}. Давайте выберем дату съёмки? 🤍\nЛера',
+  holiday: 'Здравствуйте, {имя}! Скоро {праздник} 🎁 Подарочный сертификат на фотосессию — тёплый подарок для близких. Напишите — оформлю за пару минут!\nЛера',
+};
+const TEMPLATE_NAMES = { remind: 'Напоминание в день съёмки', gallery: 'Фото готовы (ссылка на галерею)', expiring: 'Галерея закроется через 3 дня', cert: 'Сертификат скоро истечёт', holiday: 'Праздник — предложить сертификат' };
+const DEFAULT_SETTINGS = { galleryDays: 30, holidays: '12-31 Новый год\n02-14 14 февраля\n02-23 23 февраля\n03-08 8 марта', templates: {}, holidaySent: {}, calendarToken: '' };
+
 // ===== Подключение к базе (Supabase) =====
-// Оба значения публичные: Project Settings → API Keys (Project URL — на главной проекта). Данные защищает вход по паролю + Row Level Security (см. supabase.sql), а не секретность ключа.
+// Оба значения публичные: Project Settings → API Keys. Данные защищает вход по паролю + Row Level Security (supabase.sql).
 const SUPABASE_URL = 'https://uevlqwiztuslltqbhxiu.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_TlVXu12GnWT6ys8j35RMtw_xNo5SdwV'; // publishable-ключ (замена anon)
 const sb = window.supabase && !SUPABASE_URL.startsWith('YOUR-') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 // ===== Хранилище =====
-// Вся база — один JSON в строке crm_state текущего пользователя. version защищает от перезаписи чужих изменений:
-// сохраняем только если с момента загрузки никто (другое устройство) строку не менял.
+// Вся база — один JSON в строке crm_state. version защищает от перезаписи: сохраняем, только если
+// с момента загрузки строку никто (другое устройство, голосовая функция) не менял.
 let db = null, version = 0, dirty = false, saving = Promise.resolve();
 const cacheLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+// Дополняет базу недостающими полями (старые записи, первая загрузка новой версии)
+function ensureShape() {
+  for (const k of ['clients', 'orders', 'certs']) if (!Array.isArray(db[k])) db[k] = [];
+  db.settings = { ...DEFAULT_SETTINGS, ...(db.settings || {}) };
+  db.settings.templates = { ...DEFAULT_TEMPLATES, ...db.settings.templates };
+  for (const o of db.orders) o.sent ||= {};
+  for (const c of db.certs) c.sent ||= {};
+}
 
 async function load() {
   const { data, error } = await sb.from('crm_state').select('data, version').maybeSingle();
   if (error) throw error;
-  if (data) { db = data.data; version = data.version; cacheLocal(); return; }
-  // Первый вход: переносим в облако то, что накопилось в этом браузере, без примеров
+  if (data) { db = data.data; version = data.version; ensureShape(); cacheLocal(); return; }
+  // Первый вход: переносим в облако то, что накопилось в этом браузере
   let local = null; try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   db = { clients: [], orders: [], certs: [] };
   if (local && Array.isArray(local.clients)) for (const k in db) db[k] = (local[k] || []).filter(x => !x.demo);
+  ensureShape();
   const ins = await sb.from('crm_state').insert({ data: db }).select('version').single();
   if (ins.error) throw ins.error;
   version = ins.data.version; cacheLocal();
@@ -159,258 +210,425 @@ async function conflict() {
   if (confirm('Пока вы работали, данные изменились на другом устройстве.\n\nОК — сохранить версию с этого устройства (изменения с другого пропадут)\nОтмена — загрузить свежие (пропадут несохранённые изменения здесь)')) {
     version = fresh.data.version; return push();
   }
-  db = fresh.data.data; version = fresh.data.version; dirty = false; cacheLocal();
+  db = fresh.data.data; version = fresh.data.version; dirty = false; ensureShape(); cacheLocal();
   $('#status').textContent = ''; render();
 }
 
 // ===== Утилиты =====
 const $ = s => document.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Дата YYYY-MM-DD по местному времени (toISOString дал бы UTC и сдвиг дня утром)
-function day(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
-const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+function day(offset = 0, from) { const d = from ? new Date(from + 'T12:00') : new Date(); d.setDate(d.getDate() + offset); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 function fmtDate(s) { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${d}.${m}` + (y !== day().slice(0, 4) ? '.' + y.slice(2) : ''); }
+function fmtLong(s) { return s ? new Date(s + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : ''; }
 const money = n => (+n || 0).toLocaleString('ru-RU') + ' ' + CUR;
 const client = id => db.clients.find(c => c.id === id) || { name: '(клиент удалён)' };
 const ordersOf = id => db.orders.filter(o => o.clientId === id);
 const isRepeat = c => ordersOf(c.id).length >= 2;
 const lastShoot = c => ordersOf(c.id).map(o => o.date).filter(Boolean).sort().pop();
+const handleOf = c => (c && c[CH_FIELD[c.source]]) || '';
+const initials = name => (name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
 
-function contactLinks(c) {
-  const out = [];
-  if (c.ig) out.push(`<a target="_blank" href="https://instagram.com/${encodeURIComponent(c.ig.replace(/^@/, ''))}">Instagram</a>`);
-  if (c.wa) out.push(`<a target="_blank" href="https://wa.me/${c.wa.replace(/\D/g, '')}">WhatsApp</a>`);
-  if (c.tg) out.push(`<a target="_blank" href="https://t.me/${encodeURIComponent(c.tg.replace(/^@/, ''))}">Telegram</a>`);
-  return `<span class="links">${out.join('')}</span>`;
+// Статус съёмки считается сам по датам и ссылке на галерею
+function status(o) {
+  const t = day();
+  if (!o.date || o.date > t) return ['Запланирована', ''];
+  if (o.date === t && !o.galleryUrl) return ['Сегодня', 'acc'];
+  if (!o.galleryUrl) return ['Ждёт выдачи фото', 'warn'];
+  if (o.galleryUntil && o.galleryUntil >= t) return [`Фото выданы · до ${fmtDate(o.galleryUntil)}`, 'ok'];
+  return ['Галерея закрыта', ''];
 }
-function clientTags(c) {
-  return (isRepeat(c) ? '<span class="tag rep">повторный</span>' : '<span class="tag">новый</span>') +
-    (c.source ? `<span class="tag">${esc(c.source)}</span>` : '');
+
+// ===== Сообщения клиентам =====
+// Подстановка {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма}
+const fill = (tpl, v) => tpl.replace(/\{([а-яё]+)\}/gi, (m, k) => (v[k.toLowerCase()] ?? m));
+function orderVars(o) {
+  const c = client(o.clientId);
+  return { имя: (c.name || '').split(' ')[0], дата: fmtLong(o.date), время: o.time || '', место: o.place || '', ссылка: o.galleryUrl || '', до: fmtLong(o.galleryUntil) };
+}
+// Ссылка на чат. WhatsApp принимает текст сразу; Instagram и Telegram — только открыть чат, текст вставляется из буфера.
+function chatUrl(contact, text) {
+  const h = handleOf(contact).trim();
+  if (!h) return '';
+  if (contact.source === 'WhatsApp') return `https://wa.me/${h.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+  const nick = encodeURIComponent(h.replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/\/.*$/, ''));
+  return contact.source === 'Telegram' ? `https://t.me/${nick}` : `https://ig.me/m/${nick}`;
+}
+// Лист «Отправить»: текст можно поправить перед отправкой; нажатие копирует текст и открывает чат
+function sendSheet(title, contact, text, onSent) {
+  const f = $('#form');
+  const ch = contact.source || '';
+  f.innerHTML = `<h2>${esc(title)}</h2>
+    <div class="mut">${esc(contact.name || '')}${ch ? ' · ' + esc(ch) + (handleOf(contact) ? ' ' + esc(handleOf(contact)) : '') : ''}</div>
+    <textarea name="text" rows="9">${esc(text)}</textarea>
+    <div class="actions"><button type="button" class="btn-ghost" id="sCancel">Отмена</button><button type="button" class="btn-ghost" id="sDone">Уже отправила</button><button class="btn-acc grow">${chatUrl(contact, '') ? 'Отправить в ' + esc(ch) : 'Скопировать текст'}</button></div>`;
+  $('#sCancel').onclick = () => $('#dlg').close();
+  $('#sDone').onclick = () => { onSent(); save(); $('#dlg').close(); render(); };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const msg = f.text.value;
+    navigator.clipboard?.writeText(msg).catch(() => {}); // без await: открытие чата должно остаться в том же нажатии
+    const url = chatUrl(contact, msg);
+    if (url) window.open(url, '_blank');
+    onSent(); save(); $('#dlg').close(); render();
+    toast(url && contact.source === 'WhatsApp' ? 'Открыла WhatsApp — нажмите «Отправить»' : 'Текст скопирован — вставьте его в чат');
+  };
+  $('#dlg').showModal();
+}
+
+// ===== Очередь «Отправить сегодня» =====
+function holidaysAhead(t) {
+  return (db.settings.holidays || '').split('\n').map(l => l.trim().match(/^(\d{2})-(\d{2})\s+(.+)$/)).filter(Boolean).map(([, m, d, name]) => {
+    let date = `${t.slice(0, 4)}-${m}-${d}`;
+    if (date < t) date = `${+t.slice(0, 4) + 1}-${m}-${d}`;
+    return { date, name, days: daysBetween(t, date) };
+  }).filter(h => h.days >= 0 && h.days <= HOLIDAY_DAYS);
+}
+function queue() {
+  const t = day(), T = db.settings.templates, items = [];
+  for (const o of db.orders) {
+    const c = client(o.clientId), v = orderVars(o);
+    if (o.date === t && !o.sent.remind) items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня ${o.time || ''} · ${o.place || ''}`, text: fill(T.remind, v), done: () => (o.sent.remind = t) });
+    if (o.galleryUrl && !o.sent.gallery) items.push({ title: 'Отправить фото', who: c, sub: `галерея до ${fmtDate(o.galleryUntil)}`, text: fill(T.gallery, v), done: () => (o.sent.gallery = t) });
+    if (o.galleryUrl && o.galleryUntil && !o.sent.expiring) {
+      const left = daysBetween(t, o.galleryUntil);
+      if (left >= 0 && left <= GALLERY_WARN_DAYS) items.push({ title: 'Галерея скоро закроется', who: c, sub: `закроется ${fmtDate(o.galleryUntil)}`, text: fill(T.expiring, v), done: () => (o.sent.expiring = t) });
+    }
+  }
+  for (const s of db.certs) {
+    if (s.used === 'Да' || !s.expires || s.sent.expiring) continue;
+    const left = daysBetween(t, s.expires);
+    if (left >= 0 && left <= CERT_WARN_DAYS) {
+      const who = { name: s.recipient || s.buyer, source: s.source, ig: s.ig, tg: s.tg, wa: s.wa };
+      items.push({ title: 'Сертификат скоро истечёт', who, sub: `№${s.code} · до ${fmtDate(s.expires)}`, text: fill(T.cert, { имя: (who.name || '').split(' ')[0], номер: s.code, сумма: money(s.amount), до: fmtLong(s.expires) }), done: () => (s.sent.expiring = t) });
+    }
+  }
+  const holidays = holidaysAhead(t).map(h => {
+    const sent = db.settings.holidaySent[h.date] || [];
+    return { ...h, left: db.clients.filter(c => handleOf(c) && !sent.includes(c.id)) };
+  }).filter(h => h.left.length);
+  return { items, holidays };
 }
 
 // ===== Формы =====
-// Поле: [ключ, подпись, тип, опции]; тип 'sep' — заголовок-разделитель.
-// Поля ig / wa / tg / referrer показываются по выбранному источнику (SOURCE_FIELD), см. openForm.
-// Тип 'datetime' — одно поле «дата и время», хранится как date + time.
-const F = {
-  client: () => [
-    ['name', 'Имя', 'text'], ['source', 'Откуда пришёл', 'select', SOURCES],
-    ['ig', 'Instagram ник', 'text'], ['wa', 'WhatsApp номер', 'tel'], ['tg', 'Telegram ник', 'text'],
-    ['referrer', 'Кто посоветовал', 'text'],
-    ['company', 'Компания, контактное лицо', 'text'], ['birthday', 'День рождения', 'date'],
-    ['notes', 'Заметки (что любит, пожелания)', 'textarea'],
-  ],
-  order: () => [
-    ['clientId', 'Клиент', 'select', db.clients.map(c => [c.id, c.name])],
-    ['category', 'Категория', 'select', CATEGORIES], ['stage', 'Этап', 'select', STAGES],
-    ['date', 'Дата и время', 'datetime'], ['place', 'Локация', 'text'],
-    ['price', `Цена, ${CUR}`, 'number'], ['paid', `Оплачено, ${CUR}`, 'number'],
-    ['cert', 'Номер сертификата (если по нему)', 'text'], ['notes', 'Заметки', 'textarea'],
-  ],
-  cert: () => [
-    ['code', 'Номер', 'text'], ['amount', `Номинал, ${CUR}`, 'number'],
-    ['buyer', 'Кто купил', 'text'], ['recipient', 'Кому подарили', 'text'],
-    ['sold', 'Дата продажи', 'date'], ['expires', 'Действует до', 'date'],
-    ['status', 'Статус', 'select', ['Активен', 'Использован']], ['notes', 'Заметки', 'textarea'],
-  ],
-};
-// Быстрая заявка: новый клиент + заказ одной формой (обычный сценарий «написали в директ»)
-F.lead = () => [
-  ['clientId', 'Клиент', 'select', [['', '— новый клиент —'], ...db.clients.map(c => [c.id, c.name])]],
-  ['sep', 'Новый клиент (если не выбран выше)'],
-  ...F.client().filter(f => ['name', 'source', 'ig', 'wa', 'tg', 'referrer'].includes(f[0])),
-  ['sep', 'Съёмка'],
-  ...F.order().filter(f => !['clientId', 'stage', 'notes'].includes(f[0])),
-  ['notes', 'Что хочет клиент', 'textarea'],
-];
-
+// Поле: [ключ, подпись, тип, опции]. Типы: text/number/textarea/select, seg — кнопки-переключатели,
+// datetime — «дата и время» одним полем (хранится как date + time), info — текст, handle — контакт по каналу.
 function openForm(title, fields, obj, onSave, onDel) {
   const f = $('#form');
   f.innerHTML = `<h2>${esc(title)}</h2>` + fields.map(([k, label, type = 'text', opt]) => {
-    if (k === 'sep') return `<div class="sep">${esc(label)}</div>`;
-    const v = esc(obj[k]);
-    const contact = Object.values(SOURCE_FIELD).includes(k) ? ` data-contact="${k}"` : '';
+    if (type === 'info') return `<div class="info">${esc(label)}</div>`;
     let input;
-    if (type === 'datetime') input = `<input name="${k}" type="datetime-local" value="${obj.date ? esc(obj.date) + 'T' + esc(obj.time || '00:00') : ''}">`;
+    if (type === 'seg') input = `<div class="seg">${opt.map(o => `<label><input type="radio" name="${k}" value="${esc(o)}"${o === obj[k] ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+    else if (type === 'datetime') input = `<input name="${k}" type="datetime-local" value="${obj.date ? esc(obj.date) + 'T' + esc(obj.time || '00:00') : ''}">`;
     else if (type === 'select') input = `<select name="${k}">${opt.map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${val === obj[k] ? ' selected' : ''}>${esc(txt)}</option>`; }).join('')}</select>`;
-    else if (type === 'textarea') input = `<textarea name="${k}" rows="3">${v}</textarea>`;
-    else input = `<input name="${k}" type="${type}" value="${v}"${type === 'number' ? ' min="0" step="any"' : ''}${opt ? ` list="${opt}"` : ''}>`;
-    return `<label class="${type === 'textarea' ? 'wide' : ''}"${contact}>${esc(label)}${input}</label>`;
-  }).join('') + `<div class="row">${onDel ? '<button type="button" class="danger" id="fDel">Удалить</button>' : ''}<span style="flex:1"></span><button type="button" id="fCancel">Отмена</button><button class="primary">Сохранить</button></div>`;
+    else if (type === 'textarea') input = `<textarea name="${k}" rows="${opt || 3}">${esc(obj[k])}</textarea>`;
+    else if (type === 'handle') input = `<input name="${k}" type="text" autocapitalize="off" autocorrect="off" value="${esc(handleOf(obj))}">`;
+    else input = `<input name="${k}" type="${type}" value="${esc(obj[k])}"${type === 'number' ? ' min="0" step="any" inputmode="decimal"' : ''}${opt ? ` list="${opt}"` : ''}>`;
+    return `<label>${esc(label)}${input}</label>`;
+  }).join('') + `<div class="actions">${onDel ? '<button type="button" class="btn-ghost" id="fDel" style="color:var(--acc2)">Удалить</button>' : ''}<button type="button" class="btn-ghost" id="fCancel">Отмена</button><button class="btn-acc grow">Сохранить</button></div>`;
   $('#fCancel').onclick = () => $('#dlg').close();
   if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить безвозвратно?')) { onDel(); save(); $('#dlg').close(); render(); } };
-  // Выбрали соцсеть — открывается её поле; уже заполненные контакты видны всегда
-  const src = f.elements.source;
-  if (src) {
-    const sync = () => f.querySelectorAll('[data-contact]').forEach(l => { l.hidden = SOURCE_FIELD[src.value] !== l.dataset.contact && !l.querySelector('input').value; });
-    src.onchange = sync; sync();
-  }
+  // Подсказка в поле контакта меняется вместе с выбранным каналом
+  const hint = () => { const h = f.elements.handle, s = f.querySelector('input[name=source]:checked'); if (h && s) h.placeholder = CH_HINT[s.value]; };
+  f.querySelectorAll('input[name=source]').forEach(r => (r.onchange = hint)); hint();
   f.onsubmit = e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(f));
-    // «Дата и время» одним полем → date + time; 00:00 значит «время не указано»
     if (f.querySelector('input[type=datetime-local][name=date]')) {
-      const [d = '', t = ''] = (data.date || '').split('T');
-      data.date = d; data.time = t === '00:00' ? '' : t;
+      const [d = '', tm = ''] = (data.date || '').split('T');
+      data.date = d; data.time = tm === '00:00' ? '' : tm; // 00:00 значит «время не указано»
     }
     if (onSave(data) === false) return; // валидация не прошла — форму не закрываем
     save(); $('#dlg').close(); render();
   };
   $('#dlg').showModal();
 }
+// Записать контакт клиента: канал + ник/номер в поле этого канала
+function setContact(c, source, handle) {
+  if (!source) return;
+  c.source = source;
+  c[CH_FIELD[source]] = (handle || '').trim().replace(source === 'WhatsApp' ? /[^\d+]/g : /^@/, '');
+}
 
-function editClient(c = { source: 'Instagram' }) {
-  const isNew = !c.id;
-  openForm(isNew ? 'Новый клиент' : c.name, F.client(), c, d => {
+// Блок 1: запись на фотосессию
+function newShoot() {
+  const names = db.clients.map(c => `<option value="${esc(c.name)}">`).join('');
+  openForm('Запись на фотосессию', [
+    ['name', 'Имя клиента', 'text', 'clientNames'],
+    ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или номер', 'handle'],
+    ['date', 'Дата и время', 'datetime'], ['place', 'Место встречи', 'text'],
+    ['category', 'Вид съёмки', 'seg', CATEGORIES], ['price', `Стоимость, ${CUR}`, 'number'],
+    ['notes', 'Заметки', 'textarea', 2],
+  ], { source: 'Instagram' }, d => {
+    if (!d.name.trim()) return alert('Укажите имя клиента'), false;
+    if (!d.date) return alert('Укажите дату и время съёмки'), false;
+    // Повторный клиент: тот же ник/номер в том же канале, иначе то же имя
+    const h = (d.handle || '').trim().replace(/^@/, '').toLowerCase();
+    let c = h && db.clients.find(x => x.source === d.source && String(handleOf(x)).replace(/^@/, '').toLowerCase() === h)
+      || db.clients.find(x => x.name.trim().toLowerCase() === d.name.trim().toLowerCase());
+    if (!c) { c = { id: uid(), created: day(), name: d.name.trim(), notes: '' }; db.clients.push(c); }
+    setContact(c, d.source, d.handle || handleOf(c));
+    db.orders.push({ id: uid(), clientId: c.id, category: d.category || '', date: d.date, time: d.time, place: d.place, price: d.price, notes: d.notes, sent: {}, created: day() });
+    toast(`Записала: ${c.name}, ${fmtDate(d.date)} ${d.time || ''}`);
+  });
+  $('#form').insertAdjacentHTML('beforeend', `<datalist id="clientNames">${names}</datalist>`);
+}
+function editShoot(o) {
+  const c = client(o.clientId);
+  openForm(`${c.name}${o.category ? ' · ' + o.category : ''}`, [
+    ['date', 'Дата и время', 'datetime'], ['place', 'Место встречи', 'text'],
+    ['category', 'Вид съёмки', 'seg', CATEGORIES], ['price', `Стоимость, ${CUR}`, 'number'],
+    ['galleryUrl', 'Ссылка на галерею', 'url'], ['galleryUntil', 'Галерея до', 'date'],
+    ['notes', 'Заметки', 'textarea', 3],
+  ], o, d => { Object.assign(o, d); }, () => { db.orders = db.orders.filter(x => x !== o); });
+}
+// Блок 3: выдача фотографий — вставила ссылку Wfolio, CRM формирует сообщение и открывает отправку
+function givePhotos(o) {
+  openForm('Выдать фото', [
+    ['info', `${client(o.clientId).name} · ${fmtDate(o.date)}\nГалерея будет доступна ${db.settings.galleryDays} дней — до ${fmtLong(day(+db.settings.galleryDays || 30))}.`],
+    ['galleryUrl', 'Ссылка на галерею Wfolio', 'url'],
+  ], o, d => {
+    if (!/^https?:\/\//.test(d.galleryUrl || '')) return alert('Вставьте ссылку на галерею (начинается с https://)'), false;
+    o.galleryUrl = d.galleryUrl.trim(); o.galleryUntil = day(+db.settings.galleryDays || 30);
+    o.sent.gallery = ''; o.sent.expiring = '';
+    setTimeout(() => sendSheet('Отправить фото', client(o.clientId), fill(db.settings.templates.gallery, orderVars(o)), () => (o.sent.gallery = day())), 50);
+  });
+}
+function editClient(c) {
+  const isNew = !c;
+  c ||= { source: 'Instagram' };
+  const hist = isNew ? [] : ordersOf(c.id).sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(o => `${fmtDate(o.date)} · ${o.category || o.kind || 'съёмка'} · ${money(o.price)}`);
+  openForm(isNew ? 'Новый клиент' : c.name, [
+    ...(hist.length ? [['info', `${isRepeat(c) ? 'Повторный клиент' : 'Новый клиент'} · съёмок: ${hist.length}\n${hist.join('\n')}`]] : []),
+    ['name', 'Имя', 'text'], ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или номер', 'handle'],
+    ['notes', 'Заметки (что любит, пожелания)', 'textarea', 3],
+  ], c, d => {
     if (!d.name.trim()) return alert('Укажите имя'), false;
-    Object.assign(c, d);
+    c.name = d.name.trim(); c.notes = d.notes; setContact(c, d.source, d.handle);
     if (isNew) db.clients.push(Object.assign(c, { id: uid(), created: day() }));
   }, isNew ? null : () => {
-    if (ordersOf(c.id).length && !confirm('У клиента есть заказы — они тоже удалятся. Продолжить?')) return;
+    if (ordersOf(c.id).length && !confirm('У клиента есть съёмки — они тоже удалятся. Продолжить?')) return;
     db.orders = db.orders.filter(o => o.clientId !== c.id);
     db.clients = db.clients.filter(x => x !== c);
   });
 }
-function editOrder(o) {
-  if (!db.clients.length) return newLead();
-  openForm(o.category || 'Съёмка', F.order(), o, d => { Object.assign(o, d); }, () => { db.orders = db.orders.filter(x => x !== o); });
-}
-function newLead() {
-  openForm('Новая заявка', F.lead(), { source: 'Instagram' }, d => {
-    let cid = d.clientId;
-    if (!cid) {
-      if (!d.name.trim()) return alert('Выберите клиента или впишите имя нового'), false;
-      cid = uid();
-      db.clients.push({ id: cid, created: day(), name: d.name, source: d.source, referrer: d.referrer, ig: d.ig, wa: d.wa, tg: d.tg, notes: '' });
-    }
-    db.orders.push({ id: uid(), clientId: cid, stage: 'Заявка', category: d.category, date: d.date, time: d.time, place: d.place, price: d.price, paid: d.paid, cert: d.cert, notes: d.notes, created: day() });
-  });
-}
-function editCert(c = { status: 'Активен', sold: day(), expires: day(180) }) {
-  const isNew = !c.id;
-  openForm(isNew ? 'Новый сертификат' : 'Сертификат ' + c.code, F.cert(), c, d => {
+// Блок 5: сертификаты
+function editCert(s) {
+  const isNew = !s;
+  s ||= { source: 'Instagram', sold: day(), expires: day(180), used: 'Нет', sent: {} };
+  openForm(isNew ? 'Новый сертификат' : 'Сертификат №' + s.code, [
+    ['code', 'Номер', 'text'], ['amount', `Номинал, ${CUR}`, 'number'],
+    ['buyer', 'Кто купил', 'text'], ['recipient', 'Кому подарили', 'text'],
+    ['source', 'Куда напоминать', 'seg', CHANNELS], ['handle', 'Ник или номер', 'handle'],
+    ['sold', 'Дата продажи', 'date'], ['expires', 'Действует до', 'date'],
+    ['used', 'Использован', 'seg', ['Нет', 'Да']], ['notes', 'Заметки', 'textarea', 2],
+  ], s, d => {
     if (!d.code.trim()) return alert('Укажите номер'), false;
-    Object.assign(c, d);
-    if (isNew) db.certs.push(Object.assign(c, { id: uid() }));
-  }, isNew ? null : () => { db.certs = db.certs.filter(x => x !== c); });
+    const { handle, ...rest } = d;
+    Object.assign(s, rest); setContact(s, d.source, handle);
+    if (isNew) db.certs.push(Object.assign(s, { id: uid() }));
+  }, isNew ? null : () => { db.certs = db.certs.filter(x => x !== s); });
 }
 
 // ===== Экраны =====
-let tab = 'home', filter = 'Все', query = '';
-const TABS = { home: 'Ближайшие', board: 'Воронка', clients: 'Клиенты', certs: 'Сертификаты', stats: 'Итоги' };
+const ICONS = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  shoots: '<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>',
+  clients: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.7.8 2.9 2.5 3.5 5.2"/>',
+  certs: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8S10.5 3 8 4s.5 4 4 4zM12 8s1.5-5 4-4-.5 4-4 4z"/>',
+  stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+};
+const TABS = { home: 'Сегодня', shoots: 'Съёмки', clients: 'Клиенты', certs: 'Сертификаты', stats: 'Статистика', settings: 'Настройки' };
+let tab = 'home', shootFilter = 'Впереди', clientFilter = 'Все', query = '', period = 'Месяц';
+let queueCache = { items: [], holidays: [] };
+const list = (rows, empty) => rows.length ? rows.join('') : `<div class="empty">${empty}</div>`;
 
-function orderLine(o, extra = '') {
-  const c = client(o.clientId);
-  return `<div class="item" data-order="${o.id}"><b>${esc(c.name)}</b> ${o.category ? `<span class="tag">${esc(o.category)}</span>` : ''}${extra}<div class="mut">${fmtDate(o.date)} ${esc(o.time || '')}${o.place ? ' · ' + esc(o.place) : ''}</div></div>`;
+function shootRow(o, extraBtn = '') {
+  const c = client(o.clientId), [st, cls] = status(o);
+  return `<div class="row"><div class="avatar">${esc(initials(c.name))}</div>
+    <div class="main" data-shoot="${o.id}"><div class="t">${esc(c.name)} ${o.category ? `<span class="tag acc">${esc(o.category)}</span>` : ''}</div>
+    <div class="mut">${fmtDate(o.date)} ${esc(o.time || '')}${o.place ? ' · ' + esc(o.place) : ''}${o.price ? ' · ' + money(o.price) : ''}</div>
+    <div><span class="tag ${cls}">${esc(st)}</span></div></div>${extraBtn}</div>`;
 }
-const list = (items, empty) => items.length ? items.join('') : `<div class="empty">${empty}</div>`;
 
 const VIEWS = {
   home() {
     const t = day();
-    const upcoming = db.orders.filter(o => o.date >= t && o.stage !== 'Сдано').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    queueCache = queue();
+    const { items, holidays } = queueCache;
+    const upcoming = db.orders.filter(o => o.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 8);
     const remind = db.clients.filter(c => { const l = lastShoot(c); return l && l < t && daysBetween(l, t) >= REMIND_DAYS && !ordersOf(c.id).some(o => o.date >= t); });
-    const bdays = db.clients.filter(c => c.birthday && (() => { let d = t.slice(0, 4) + c.birthday.slice(4); if (d < t) d = (+t.slice(0, 4) + 1) + c.birthday.slice(4); return daysBetween(t, d) <= 14; })());
-    return `<div class="grid">
-      <div class="card"><h3>Съёмки впереди · ${upcoming.length}</h3>${list(upcoming.map(o => orderLine(o, o.date === t ? ' <span class="tag warn">сегодня</span>' : '')), 'Пока ничего не запланировано')}</div>
-      <div class="card"><h3>Пора напомнить о себе · ${remind.length + bdays.length}</h3>${list([
-        ...bdays.map(c => `<div class="item" data-client="${c.id}"><b>${esc(c.name)}</b> <span class="tag warn">день рождения ${fmtDate(c.birthday).slice(0, 5)}</span><div class="mut">повод предложить сертификат или съёмку</div></div>`),
-        ...remind.map(c => `<div class="item" data-client="${c.id}"><b>${esc(c.name)}</b> ${clientTags(c)}<div class="mut">последняя съёмка ${fmtDate(lastShoot(c))} · ${contactLinks(c)}</div></div>`)], 'Никого')}</div>
-    </div>`;
+    const qRows = [
+      ...items.map((q, i) => `<div class="row"><div class="avatar">${esc(initials(q.who.name))}</div><div class="main" data-q="${i}"><div class="t">${esc(q.title)}</div><div class="mut">${esc(q.who.name || '')} · ${esc(q.sub)}</div></div><button class="btn-acc btn-sm" data-q="${i}">Отправить</button></div>`),
+      ...holidays.map(h => `<div class="row"><div class="avatar">🎁</div><div class="main"><div class="t">${esc(h.name)} через ${h.days} дн.</div><div class="mut">предложить сертификат · осталось ${h.left.length} клиент.</div>
+        <details><summary>Кому отправить</summary>${h.left.map(c => `<div class="row"><div class="main"><div class="t">${esc(c.name)}</div><div class="mut">${esc(c.source)}</div></div><button class="btn-sm" data-hol="${h.date}|${c.id}">Отправить</button></div>`).join('')}</details></div></div>`),
+    ];
+    return `<button class="btn-acc btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
+      <div class="grid">
+        <div class="card queue"><h3>Отправить сегодня <span>${items.length + holidays.length}</span></h3>${list(qRows, 'Сегодня отправлять нечего ✨')}</div>
+        <div class="card"><h3>Съёмки впереди <span>${upcoming.length}</span></h3>${list(upcoming.map(o => shootRow(o)), 'Пока ничего не запланировано')}</div>
+        <div class="card"><h3>Пора напомнить о себе <span>${remind.length}</span></h3>${list(remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div></div>`), 'Никого — все на связи')}</div>
+      </div>`;
   },
-  board() {
-    return `<div class="board">${STAGES.map(s => {
-      const os = db.orders.filter(o => o.stage === s).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      return `<div class="col"><h4>${s} · ${os.length}</h4>${os.map(o => { const c = client(o.clientId); return `<div class="card" data-order="${o.id}"><b>${esc(c.name)}</b><div class="mut">${esc(o.category || '')} · ${fmtDate(o.date)} ${esc(o.time || '')}</div><div class="mut">${money(o.price)}${(+o.price || 0) > (+o.paid || 0) ? ' · оплачено ' + money(o.paid) : ''}</div><select data-stage="${o.id}">${STAGES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div>`;
-    }).join('')}</div>`;
+  shoots() {
+    const t = day();
+    const F = { 'Впереди': o => o.date >= t && !o.galleryUrl, 'Ждут фото': o => o.date && o.date <= t && !o.galleryUrl, 'Выданы': o => !!o.galleryUrl, 'Все': () => true };
+    const rows = db.orders.filter(F[shootFilter]).sort((a, b) => shootFilter === 'Впереди' ? (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) : (b.date || '').localeCompare(a.date || ''));
+    return `<div class="page-title"><h1>Съёмки</h1><button class="btn-acc btn-sm" data-act="new-shoot">＋ Запись</button></div>
+      <div class="chips">${Object.keys(F).map(k => `<button class="chip ${k === shootFilter ? 'on' : ''}" data-sf="${k}">${k}</button>`).join('')}</div>
+      <div class="card list">${list(rows.map(o => shootRow(o, o.date && o.date <= t ? `<button class="btn-sm ${o.galleryUrl ? '' : 'btn-acc'}" data-give="${o.id}">${o.galleryUrl ? 'Сменить ссылку' : 'Выдать фото'}</button>` : '')), 'Здесь пусто')}</div>`;
   },
   clients() {
-    const chips = ['Все', 'Новые', 'Повторные', ...CATEGORIES, 'Сарафан'];
     const q = query.toLowerCase();
-    const rows = db.clients.filter(c =>
-      (filter === 'Все' || (filter === 'Новые' && !isRepeat(c)) || (filter === 'Повторные' && isRepeat(c)) || (filter === 'Сарафан' && c.source === 'Сарафан') ||
-        ordersOf(c.id).some(o => o.category === filter)) &&
-      (!q || [c.name, c.company, c.ig, c.tg, c.wa, c.notes].join(' ').toLowerCase().includes(q))
-    ).sort((a, b) => (lastShoot(b) || '').localeCompare(lastShoot(a) || ''));
-    return `<div class="toolbar">${chips.map(c => `<button class="chip ${c === filter ? 'on' : ''}" data-filter="${c}">${c}</button>`).join('')}
-      <input id="q" placeholder="Поиск: имя, ник, телефон" value="${esc(query)}"><button data-act="new-client">+ Клиент</button></div>
-      <table class="clients-table"><tr><th>Клиент</th><th>Связь</th><th>Съёмок</th><th>Последняя</th><th>Принёс</th></tr>
-      ${rows.map(c => { const os = ordersOf(c.id); return `<tr class="click" data-client="${c.id}"><td><b>${esc(c.name)}</b>${c.company ? `<div class="mut">${esc(c.company)}</div>` : ''}<div>${clientTags(c)}</div></td><td>${contactLinks(c)}${c.referrer ? `<div class="mut">от: ${esc(c.referrer)}</div>` : ''}</td><td>${os.length}</td><td>${fmtDate(lastShoot(c))}</td><td>${money(os.reduce((s, o) => s + (+o.paid || 0), 0))}</td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Никого не найдено</td></tr>'}</table>`;
+    const rows = db.clients.filter(c => (clientFilter === 'Все' || (clientFilter === 'Новые') !== isRepeat(c)) &&
+      (!q || [c.name, c.ig, c.tg, c.wa, c.notes].join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => (lastShoot(b) || '').localeCompare(lastShoot(a) || ''));
+    return `<div class="page-title"><h1>Клиенты</h1><button class="btn-sm" data-act="new-client">＋ Клиент</button></div>
+      <div class="toolbar"><input id="q" placeholder="Поиск: имя, ник, телефон" value="${esc(query)}"></div>
+      <div class="chips">${['Все', 'Новые', 'Повторные'].map(k => `<button class="chip ${k === clientFilter ? 'on' : ''}" data-cf="${k}">${k}</button>`).join('')}</div>
+      <div class="card list">${list(rows.map(c => { const os = ordersOf(c.id); return `<div class="row"><div class="avatar">${esc(initials(c.name))}</div>
+        <div class="main" data-client="${c.id}"><div class="t">${esc(c.name)} <span class="tag ${isRepeat(c) ? 'ok' : ''}">${isRepeat(c) ? 'повторный' : 'новый'}</span></div>
+        <div class="mut">${esc(c.source || '')} ${esc(handleOf(c))} · съёмок ${os.length} · ${money(os.reduce((s, o) => s + (+o.price || 0), 0))}</div></div>
+        ${handleOf(c) ? `<button class="btn-sm" data-chat="${c.id}">Написать</button>` : ''}</div>`; }), 'Никого не найдено')}</div>`;
   },
   certs() {
     const t = day();
-    const st = c => c.status === 'Использован' ? '<span class="tag rep">использован</span>' : c.expires && c.expires < t ? '<span class="tag warn">просрочен</span>' : '<span class="tag">активен</span>';
-    return `<div class="toolbar"><button class="primary" data-act="new-cert">+ Сертификат</button><span class="mut">Продали → записали. Пришёл получатель → «Заявка», номер сертификата в заказе, статус «Использован».</span></div>
-      <table><tr><th>№</th><th>Купил → кому</th><th>Номинал</th><th>Продан</th><th>До</th><th>Статус</th></tr>
-      ${db.certs.slice().sort((a, b) => (a.expires || '').localeCompare(b.expires || '')).map(c => `<tr class="click" data-cert="${c.id}"><td><b>${esc(c.code)}</b></td><td>${esc(c.buyer)} → ${esc(c.recipient)}</td><td>${money(c.amount)}</td><td>${fmtDate(c.sold)}</td><td>${fmtDate(c.expires)}</td><td>${st(c)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Сертификатов пока нет</td></tr>'}</table>`;
+    const st = s => s.used === 'Да' ? ['использован', 'ok'] : s.expires && s.expires < t ? ['просрочен', ''] : s.expires && daysBetween(t, s.expires) <= CERT_WARN_DAYS ? [`истекает ${fmtDate(s.expires)}`, 'warn'] : [`до ${fmtDate(s.expires)}`, 'acc'];
+    const rows = db.certs.slice().sort((a, b) => (a.used === 'Да') - (b.used === 'Да') || (a.expires || '').localeCompare(b.expires || ''));
+    return `<div class="page-title"><h1>Сертификаты</h1><button class="btn-acc btn-sm" data-act="new-cert">＋ Сертификат</button></div>
+      <div class="card list">${list(rows.map(s => { const [txt, cls] = st(s); return `<div class="row"><div class="avatar">🎁</div><div class="main" data-cert="${s.id}">
+        <div class="t">№${esc(s.code)} · ${money(s.amount)}</div><div class="mut">${esc(s.buyer || '')}${s.recipient ? ' → ' + esc(s.recipient) : ''}</div><div><span class="tag ${cls}">${txt}</span></div></div></div>`; }), 'Сертификатов пока нет')}</div>
+      <p class="mut" style="margin:14px 4px">Напоминание о сертификате появится в «Отправить сегодня» за ${CERT_WARN_DAYS} дней до конца срока, предложение подарить сертификат — за ${HOLIDAY_DAYS} дней до праздников из «Настроек».</p>`;
   },
   stats() {
-    const paidOf = os => os.reduce((s, o) => s + (+o.paid || 0), 0);
-    const group = (keys, keyOf) => keys.map(k => { const cs = db.clients.filter(c => keyOf(c) === k); const os = db.orders.filter(o => cs.some(c => c.id === o.clientId)); return [k, cs.length, os.length, paidOf(os)]; });
-    const table = (title, rows) => { const max = Math.max(1, ...rows.map(r => r[3])); return `<div class="card"><h3>${title}</h3><table><tr><th></th><th>Клиентов</th><th>Заказов</th><th>Деньги</th></tr>${rows.map(r => `<tr><td>${r[0]}<div class="bar" style="width:${r[3] / max * 100}%"></div></td><td>${r[1]}</td><td>${r[2]}</td><td>${money(r[3])}</td></tr>`).join('')}</table></div>`; };
-    const months = [...Array(6)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); return d.toISOString().slice(0, 7); });
-    const byMonth = months.map(m => { const os = db.orders.filter(o => (o.date || '').startsWith(m)); return [new Date(m + '-15').toLocaleDateString('ru-RU', { month: 'long' }), '', os.length, paidOf(os)]; });
-    const total = paidOf(db.orders), repeatShare = db.clients.length ? Math.round(db.clients.filter(isRepeat).length / db.clients.length * 100) : 0;
-    const certSold = db.certs.reduce((s, c) => s + (+c.amount || 0), 0);
-    return `<div class="grid" style="margin-bottom:12px">
-      <div class="card"><h3>Получено всего</h3><div class="big">${money(total)}</div></div>
-      <div class="card"><h3>Клиентов</h3><div class="big">${db.clients.length}</div><div class="mut">повторных ${repeatShare}%</div></div>
-      <div class="card"><h3>Сертификаты проданы на</h3><div class="big">${money(certSold)}</div></div></div>
-      <div class="grid">${table('Откуда приходят', group(SOURCES, c => c.source))}${table('Категории', CATEGORIES.map(k => { const os = db.orders.filter(o => o.category === k); return [k, new Set(os.map(o => o.clientId)).size, os.length, paidOf(os)]; }))}${table('По месяцам (по дате съёмки)', byMonth)}</div>`;
+    const t = day();
+    const inPeriod = d => d && (period === 'Всё' || (period === 'Год' ? d.slice(0, 4) === t.slice(0, 4) : d.slice(0, 7) === t.slice(0, 7)));
+    const os = db.orders.filter(o => inPeriod(o.date));
+    const done = os.filter(o => o.date <= t), ahead = os.filter(o => o.date > t);
+    const sum = arr => arr.reduce((s, o) => s + (+o.price || 0), 0);
+    const income = sum(done), avg = done.length ? Math.round(income / done.length) : 0;
+    const clientsIn = [...new Set(done.map(o => o.clientId))].map(client);
+    const repeatShare = clientsIn.length ? Math.round(clientsIn.filter(c => c.id && isRepeat(c)).length / clientsIn.length * 100) : 0;
+    const certSum = db.certs.filter(s => inPeriod(s.sold)).reduce((s, c) => s + (+c.amount || 0), 0);
+    // Доход по месяцам за последние 12 месяцев
+    const months = [...Array(12)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); return d.toISOString().slice(0, 7); });
+    const byMonth = months.map(m => sum(db.orders.filter(o => (o.date || '').startsWith(m) && o.date <= t)));
+    const maxM = Math.max(1, ...byMonth);
+    const breakdown = (keys, keyOf) => { const rows = keys.map(k => { const a = done.filter(o => keyOf(o) === k); return [k, a.length, sum(a)]; }).filter(r => r[1]); const mx = Math.max(1, ...rows.map(r => r[2])); return list(rows.map(r => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>${esc(r[0])}</span><span>${money(r[2])} <span class="mut">· ${r[1]}</span></span></div><div class="meter"><i style="width:${r[2] / mx * 100}%"></i></div></div>`), 'Нет данных за период'); };
+    const top = Object.entries(done.reduce((m, o) => ((m[o.clientId] = (m[o.clientId] || 0) + (+o.price || 0)), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return `<div class="page-title"><h1>Статистика</h1></div>
+      <div class="chips">${['Месяц', 'Год', 'Всё'].map(k => `<button class="chip ${k === period ? 'on' : ''}" data-period="${k}">${k}</button>`).join('')}</div>
+      <div class="kpis">
+        <div class="card kpi"><div class="mut">Доход</div><div class="v">${money(income)}</div></div>
+        <div class="card kpi"><div class="mut">Ожидается</div><div class="v">${money(sum(ahead))}</div><div class="mut">${ahead.length} съёмок впереди</div></div>
+        <div class="card kpi"><div class="mut">Съёмок проведено</div><div class="v">${done.length}</div></div>
+        <div class="card kpi"><div class="mut">Средний чек</div><div class="v">${money(avg)}</div></div>
+        <div class="card kpi"><div class="mut">Повторные клиенты</div><div class="v">${repeatShare}%</div></div>
+        <div class="card kpi"><div class="mut">Сертификаты</div><div class="v">${money(certSum)}</div></div>
+      </div>
+      <div class="grid">
+        <div class="card" style="grid-column:1/-1"><h3>Доход по месяцам</h3><div class="bars">${byMonth.map((v, i) => `<div title="${money(v)}"><i style="height:${v / maxM * 100}%"></i><span>${new Date(months[i] + '-15').toLocaleDateString('ru-RU', { month: 'short' }).slice(0, 3)}</span></div>`).join('')}</div></div>
+        <div class="card"><h3>По видам съёмки</h3>${breakdown(CATEGORIES, o => o.category)}</div>
+        <div class="card"><h3>По каналам</h3>${breakdown(CHANNELS, o => client(o.clientId).source)}</div>
+        <div class="card"><h3>Топ клиентов</h3>${list(top.map(([id, v]) => `<div class="row"><div class="main" data-client="${id}"><div class="t">${esc(client(id).name)}</div></div><span>${money(v)}</span></div>`), 'Нет данных за период')}</div>
+      </div>`;
+  },
+  settings() {
+    const s = db.settings;
+    const calUrl = s.calendarToken ? `${SUPABASE_URL}/functions/v1/crm-calendar?t=${s.calendarToken}` : '';
+    return `<div class="page-title"><h1>Настройки</h1></div>
+      <div class="grid">
+        <div class="card"><h3>Календарь iPhone</h3>
+          ${calUrl ? `<p class="mut">Каждая съёмка сама появляется в «Календаре»: кто, когда, где. Напоминания — в 9:00 в день съёмки и за 2 часа.</p>
+            <a class="btn-acc btn-big" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="${calUrl.replace(/^https/, 'webcal')}">Подписаться в Календаре</a>
+            <div class="actions"><button class="btn-sm grow" data-act="cal-copy">Скопировать ссылку</button><button class="btn-sm btn-ghost" data-act="cal-new">Сменить ссылку</button></div>
+            <p class="mut">При подписке выключите «Удалить предупреждения», иначе iPhone не будет напоминать. Новые съёмки появляются в календаре в течение часа.</p>`
+            : `<p class="mut">Создайте ссылку — и съёмки будут сами появляться в календаре iPhone с напоминаниями.</p><button class="btn-acc btn-big" data-act="cal-new">Создать ссылку календаря</button>`}
+        </div>
+        <div class="card"><h3>Галерея и праздники</h3>
+          <label class="mut">Сколько дней доступна галерея<input id="galleryDays" type="number" min="1" value="${esc(s.galleryDays)}"></label>
+          <label class="mut" style="display:block;margin-top:10px">Праздники (ММ-ДД Название, по одному в строке)<textarea id="holidays" rows="5">${esc(s.holidays)}</textarea></label>
+        </div>
+        <div class="card" style="grid-column:1/-1"><h3>Шаблоны сообщений</h3>
+          <p class="mut">Подстановки: {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма}</p>
+          ${Object.keys(DEFAULT_TEMPLATES).map(k => `<label class="mut" style="display:block;margin-top:12px">${TEMPLATE_NAMES[k]}<textarea data-tpl="${k}" rows="4">${esc(s.templates[k])}</textarea></label>`).join('')}
+          <div class="actions"><button class="btn-acc grow" data-act="save-settings">Сохранить настройки</button></div>
+        </div>
+        <div class="card"><h3>Данные</h3>
+          <div class="actions" style="flex-wrap:wrap"><button class="btn-sm" data-act="export">Скачать копию</button><button class="btn-sm" data-act="import">Загрузить копию</button><button class="btn-sm btn-ghost" data-act="logout">Выйти</button></div>
+          <p class="mut">Копию на всякий случай — раз в месяц.</p>
+        </div>
+      </div>`;
   },
 };
 
 function render() {
-  $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('');
+  $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${v}</button>`).join('');
   $('#main').innerHTML = VIEWS[tab]();
   const q = $('#q'); if (q) q.oninput = e => { query = e.target.value; render(); const n = $('#q'); n.focus(); n.setSelectionRange(query.length, query.length); };
 }
 
 // ===== События (делегирование) =====
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-act],[data-order],[data-client],[data-cert],[data-filter]');
-  if (!el || e.target.closest('a,select,dialog')) return;
+  const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-chat]');
+  if (!el || e.target.closest('a,dialog,summary')) return;
   const d = el.dataset;
-  if (d.tab) { tab = d.tab; render(); }
-  else if (d.filter) { filter = d.filter; render(); }
-  else if (d.order) editOrder(db.orders.find(o => o.id === d.order));
+  if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); }
+  else if (d.sf) { shootFilter = d.sf; render(); }
+  else if (d.cf) { clientFilter = d.cf; render(); }
+  else if (d.period) { period = d.period; render(); }
+  else if (d.shoot) editShoot(db.orders.find(o => o.id === d.shoot));
   else if (d.client) editClient(db.clients.find(c => c.id === d.client));
   else if (d.cert) editCert(db.certs.find(c => c.id === d.cert));
-  else if (d.act === 'new-lead') newLead();
+  else if (d.give) givePhotos(db.orders.find(o => o.id === d.give));
+  else if (d.q) { const q = queueCache.items[+d.q]; if (q) sendSheet(q.title, q.who, q.text, q.done); }
+  else if (d.hol) {
+    const [date, cid] = d.hol.split('|'), c = client(cid), h = queueCache.holidays.find(x => x.date === date);
+    sendSheet(h.name, c, fill(db.settings.templates.holiday, { имя: c.name.split(' ')[0], праздник: h.name }), () => { (db.settings.holidaySent[date] ||= []).push(cid); });
+  }
+  else if (d.chat) { const c = client(d.chat); sendSheet('Написать', c, `Здравствуйте, ${c.name.split(' ')[0]}! `, () => {}); }
+  else if (d.act === 'new-shoot') newShoot();
   else if (d.act === 'new-client') editClient();
   else if (d.act === 'new-cert') editCert();
-  else if (d.act === 'menu') dataMenu();
   else if (d.act === 'retry' && dirty) save();
-});
-document.addEventListener('change', e => {
-  const id = e.target.dataset.stage;
-  if (id) { db.orders.find(o => o.id === id).stage = e.target.value; save(); render(); }
-});
-
-// ===== Резервная копия =====
-async function dataMenu() {
-  const a = prompt('Данные хранятся в облаке и видны с телефона и Мака. Копию на всякий случай — раз в месяц.\n\n1 — Скачать копию (JSON)\n2 — Загрузить копию (заменит всё)\n3 — Выйти');
-  if (a === '1') {
+  else if (d.act === 'save-settings') {
+    const s = db.settings;
+    s.galleryDays = Math.max(1, +$('#galleryDays').value || 30);
+    s.holidays = $('#holidays').value;
+    document.querySelectorAll('[data-tpl]').forEach(t => (s.templates[t.dataset.tpl] = t.value));
+    save(); toast('Настройки сохранены');
+  }
+  else if (d.act === 'cal-new') {
+    if (db.settings.calendarToken && !confirm('Старая ссылка перестанет работать — календарь на iPhone нужно будет подписать заново. Продолжить?')) return;
+    db.settings.calendarToken = crypto.randomUUID().replace(/-/g, ''); save(); render();
+  }
+  else if (d.act === 'cal-copy') { navigator.clipboard?.writeText(`${SUPABASE_URL}/functions/v1/crm-calendar?t=${db.settings.calendarToken}`); toast('Ссылка скопирована'); }
+  else if (d.act === 'export') {
     const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' }));
     Object.assign(document.createElement('a'), { href: url, download: `rawlick-crm-${day()}.json` }).click();
-  } else if (a === '2') $('#importFile').click();
-  else if (a === '3') {
-    if (dirty && !confirm('Есть несохранённые изменения — при выходе они пропадут. Выйти?')) return;
-    await sb.auth.signOut();
-    try { localStorage.removeItem(KEY); } catch (e) {} // не оставлять базу клиентов на чужом устройстве
-    db = null; dirty = false; showLogin();
   }
-}
+  else if (d.act === 'import') $('#importFile').click();
+  else if (d.act === 'logout') logout();
+});
 $('#importFile').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   try {
     const d = JSON.parse(await file.text());
     if (!Array.isArray(d.clients) || !Array.isArray(d.orders) || !Array.isArray(d.certs)) throw new Error('не похоже на копию CRM');
-    if (confirm(`В копии ${d.clients.length} клиентов и ${d.orders.length} заказов. Заменить текущие данные?`)) { db = d; save(); render(); }
+    if (confirm(`В копии ${d.clients.length} клиентов и ${d.orders.length} съёмок. Заменить текущие данные?`)) { db = d; ensureShape(); save(); render(); }
   } catch (err) { alert('Не удалось загрузить: ' + err.message); }
   e.target.value = '';
 };
+async function logout() {
+  if (dirty && !confirm('Есть несохранённые изменения — при выходе они пропадут. Выйти?')) return;
+  await sb.auth.signOut();
+  try { localStorage.removeItem(KEY); } catch (e) {} // не оставлять базу клиентов на чужом устройстве
+  db = null; dirty = false; showLogin();
+}
 
 // ===== Вход и запуск =====
 function showLogin(msg = '') {

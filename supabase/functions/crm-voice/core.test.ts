@@ -1,6 +1,6 @@
 // deno test — проверки чистой логики голосовой заявки (без сети)
 import assert from 'node:assert/strict';
-import { applyLead, buildMessages, LEAD_SCHEMA, nickFrom, normalize, STAGES, summary, todayTbilisi, type DB } from './core.ts';
+import { applyLead, buildMessages, LEAD_SCHEMA, nickFrom, normalize, summary, todayTbilisi, type DB } from './core.ts';
 
 Deno.test('nickFrom: ссылки на профиль, @ник и не-профили', () => {
   assert.equal(nickFrom('https://www.instagram.com/anna.k?igsh=MWx0eXZ5'), 'anna.k');
@@ -28,35 +28,36 @@ Deno.test('buildMessages: дата, ник и известные клиенты 
 });
 
 Deno.test('normalize: мусор от модели приводится к допустимым значениям', () => {
-  const l = normalize({ name: '  ', category: 'Бар', source: 'TikTok', date: '3 декабря', time: '25:00', price: '350', paid: 900, stage: 'Готово', wa: '+995 555-00-01-11', tg: '@nino' }, 'anna.k');
+  const l = normalize({ name: '  ', category: 'Бар', source: 'TikTok', date: '3 декабря', time: '25:00', price: '350', wa: '+995 555-00-01-11', tg: '@nino' }, 'anna.k');
   assert.equal(l.name, '@anna.k');
   assert.equal(l.category, '');
-  assert.equal(normalize({ cert: '0007' }, '').category, 'Сертификат');
   assert.equal(l.source, 'Instagram');
   assert.equal(l.date, '');
   assert.equal(l.time, '');
   assert.equal(l.price, 350);
-  assert.equal(l.paid, 350); // оплачено не больше цены
-  assert.equal(l.stage, 'Предоплата');
   assert.equal(l.wa, '+995555000111');
   assert.equal(l.tg, 'nino');
-  assert.ok(STAGES.includes(normalize({}, '').stage));
-  assert.equal(normalize({}, '').source, 'Другое');
+  // без ника канал — тот, где есть контакт
+  assert.equal(normalize({ wa: '+995 555' }, '').source, 'WhatsApp');
+  assert.equal(normalize({ tg: 'nino' }, '').source, 'Telegram');
 });
 
-const lead = (over = {}) => normalize({ name: 'Анна', category: 'Love story', source: 'Сарафан', referrer: 'Нино', date: '2026-12-03', time: '18:00', place: 'Старый город', price: 350, paid: 100, stage: 'Предоплата', ...over }, 'anna.k');
+const lead = (over = {}) => normalize({ name: 'Анна', category: 'Love story', source: 'Instagram', date: '2026-12-03', time: '18:00', place: 'Старый город', price: 350, ...over }, 'anna.k');
 let n = 0;
 const id = () => 'id' + ++n;
 
-Deno.test('applyLead: новый клиент и съёмка, исходная база не меняется', () => {
-  const db: DB = { clients: [], orders: [], certs: [] };
+Deno.test('applyLead: новый клиент и съёмка, исходная база и настройки не теряются', () => {
+  const db: DB = { clients: [], orders: [], certs: [], settings: { calendarToken: 'x' } };
   const r = applyLead(db, lead(), 'anna.k', 'Анна лав стори', '2026-11-29', id);
   assert.equal(db.clients.length, 0);
   assert.equal(r.isNew, true);
   assert.equal(r.db.clients[0].ig, 'anna.k');
+  assert.equal(r.db.clients[0].source, 'Instagram');
   assert.equal(r.db.orders[0].clientId, r.client.id);
   assert.equal(r.db.orders[0].price, '350');
+  assert.deepEqual(r.db.orders[0].sent, {});
   assert.match(String(r.db.orders[0].notes), /🎙 Анна лав стори/);
+  assert.deepEqual(r.db.settings, { calendarToken: 'x' });
 });
 
 Deno.test('applyLead: повторный по нику — без дубля, заполненное не перезаписывается', () => {
@@ -82,7 +83,7 @@ Deno.test('applyLead: id от модели не перебивает друго�
 
 Deno.test('summary: короткая сводка для экрана iPhone', () => {
   const r = applyLead({ clients: [], orders: [], certs: [] }, lead(), 'anna.k', 'x', '2026-11-29', id);
-  assert.equal(summary(r.client, r.order, r.isNew), '✅ Новый клиент: Анна (@anna.k)\nLove story · 03.12 18:00 · Старый город\n350 ₾, оплачено 100 · Предоплата · Сарафан');
+  assert.equal(summary(r.client, r.order, r.isNew), '✅ Новый клиент: Анна (@anna.k)\nLove story · 03.12 18:00 · Старый город\n350 ₾ · Instagram');
   const empty = applyLead({ clients: [], orders: [], certs: [] }, normalize({}, ''), '', 'x', '2026-11-29', id);
   assert.match(summary(empty.client, empty.order, true), /дата не названа/);
 });

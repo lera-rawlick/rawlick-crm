@@ -17,4 +17,6 @@ create policy "own row: update" on public.crm_state for update to authenticated 
 -- Удаления нет намеренно: из приложения строку с базой стереть нельзя.
 
 grant select, insert, update on public.crm_state to authenticated;
+-- Функции crm-voice и crm-calendar работают служебной ролью: в проектах без автоматической выдачи доступа права нужны явно
+grant select, insert, update on public.crm_state to service_role;
 revoke all on public.crm_state from anon;
