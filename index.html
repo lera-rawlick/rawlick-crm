@@ -40,8 +40,10 @@ textarea{resize:vertical}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--red);border:2px solid var(--red);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--red)}
-.brand b{font-weight:800;letter-spacing:.14em;font-size:14px}
-.brand b span{color:var(--acc)}
+/* «RAWLICK CRM» красным полупрозрачным — под красный фон аватара; нажатие на шапку — домой */
+.brand{cursor:pointer}
+.brand b{font-weight:800;letter-spacing:.14em;font-size:14px;color:rgba(224,69,58,.78)}
+.brand b span{color:inherit}
 #status{color:var(--warn);font-size:13px;cursor:pointer;margin-left:auto}
 nav.tabs{display:flex;gap:4px}
 nav.tabs button{background:none;color:var(--mut);display:flex;align-items:center;gap:7px;padding:8px 12px;font-size:14px}
@@ -72,7 +74,7 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px}
 .row .btns{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .mut{color:var(--mut);font-size:13px}
 .handle{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.time{color:var(--acc);font-weight:700}
+.time{font-weight:700}
 .empty{color:var(--mut);font-size:14px;padding:6px 0}
 .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--mut);margin:3px 4px 0 0;white-space:nowrap}
 .tag.up{color:var(--up);background:rgba(245,197,66,.13)}
@@ -97,6 +99,17 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .fold summary::after{content:'›';color:var(--acc);font-size:22px;line-height:1;transform:rotate(90deg);transition:transform .2s}
 .fold[open] summary::after{transform:rotate(-90deg)}
 .fold summary .mut{margin-left:auto;margin-right:12px}
+/* Два квадрата рядом на главной: «Отправить сегодня» и «Напомнить о себе» */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{cursor:pointer;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .n{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.tile .peek{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card>h3 button{text-transform:none;letter-spacing:0}
+/* Блоки шаблонов в «Настройках» — каждый своим цветом */
+.tblock{border-left:4px solid var(--c)}
+.tblock>h3{color:var(--c)}
+.ctpl{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.ctpl:first-of-type{border-top:0}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:-6px 2px 14px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 
@@ -104,6 +117,11 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
 @media (min-width:761px){.kpis{grid-template-columns:repeat(4,1fr)}}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:170px;padding-top:20px}
+.bars div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--acc),#c99a1e);min-height:3px}
+.bars b{font-size:9.5px;font-weight:500;color:var(--mut);white-space:nowrap}
+.bars span{font-size:10px;color:var(--mut)}
 
 /* Формы в нижнем листе (без размытия фона — оно тормозит iPhone) */
 /* Форма — отдельный экран вместо страницы, без слоёв поверх и без блокировки прокрутки:
@@ -112,6 +130,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 #dlg>form{background:var(--card);border:1px solid var(--line);border-radius:22px}
 form.sheet{padding:20px 18px;display:grid;gap:12px}
 form.sheet h2{font-size:20px;margin-bottom:2px}
+.back{background:none;border:0;color:var(--acc);padding:0 0 2px;font-size:15px;justify-self:start}
 form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{display:block}
@@ -124,6 +143,7 @@ form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
 .quick{display:flex;gap:8px;flex-wrap:wrap}
 .info{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut);white-space:pre-line}
 .group-title{font-size:15px;font-weight:650;margin:18px 0 2px;color:var(--acc)}
+#toast button{margin-left:10px;background:var(--bg);color:var(--acc);padding:4px 10px;border-radius:8px;font-size:13px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 8px 30px #0008;max-width:90vw;text-align:center}
 .login{max-width:380px;margin:16vh auto 0}
 @media (max-width:760px){.login{margin:10vh 16px 0}}
@@ -140,7 +160,7 @@ form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
   </form>
 </section>
 <header hidden>
-  <div class="brand"><img src="avatar.jpg" alt="Lera Rawlick"><b>RAWLICK <span>CRM</span></b></div>
+  <div class="brand" data-tab="home"><img src="avatar.jpg" alt="Lera Rawlick"><b>RAWLICK <span>CRM</span></b></div>
   <nav class="tabs" id="nav"></nav>
   <span id="status" data-act="retry"></span>
 </header>
@@ -162,7 +182,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · клавиатура работает'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
+const APP_VERSION = '30.11 · шаблоны, ДР, график'; // видна в панели диагностики (?debug)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -174,21 +194,24 @@ const DEFAULT_TEMPLATES = {
   cert: '{имя}, напоминаю про подарочный сертификат №{номер} на {сумма}. Он действует до {до}. Выберем день? Напишите, когда вам удобно, подстроюсь.',
   holiday: '{имя}, скоро {праздник}! Если ломаете голову над подарком, есть идея: сертификат на фотосессию. Оформлю за пару минут и пришлю красивую открытку, останется только подарить.',
   comeback: '{имя}, привет! Давно не виделись, как вы? Захочется новых фото, пишите. Придумаем что-нибудь красивое.',
+  birthday: '{имя}, с днём рождения! 🎉 Пусть этот год будет тёплым, ярким и щедрым на красивые моменты. Обнимаю!',
 };
 // Группы шаблонов в «Настройках» — по этапам работы с клиентом
+// [название, цвет блока, [[ключ, подпись]]]
 const TEMPLATE_GROUPS = [
-  ['До съёмки', [['remind', 'В день съёмки: время и место']]],
-  ['Во время съёмки', [['onsite', 'Я на месте']]],
-  ['После съёмки', [['gallery', 'Фото готовы, ссылка на галерею'], ['expiring', 'Галерея закроется через 3 дня']]],
-  ['Сертификаты и праздники', [['cert', 'Сертификат скоро истечёт'], ['holiday', 'Праздник: предложить сертификат']]],
-  ['Напоминание о себе', [['comeback', 'Давно не снимались']]],
+  ['До съёмки', 'var(--up)', [['remind', 'В день съёмки: время и место']]],
+  ['Во время съёмки', 'var(--warn)', [['onsite', 'Я на месте']]],
+  ['После съёмки', 'var(--ok)', [['gallery', 'Фото готовы, ссылка на галерею'], ['expiring', 'Галерея закроется через 3 дня']]],
+  ['Сертификаты', 'var(--cert)', [['cert', 'Сертификат скоро истечёт'], ['holiday', 'Праздник: предложить сертификат']]],
+  ['Напоминание о себе', '#5ab8ff', [['comeback', 'Давно не снимались']]],
+  ['День рождения', '#ff7eb6', [['birthday', 'Поздравление']]],
 ];
 // Мои ссылки: личные и продукты (правятся в «Настройках», строка «Название | ссылка»)
 const DEFAULT_LINKS = {
   my: 'Сайт | https://photorawlick.wfolio.pro\nInstagram | https://instagram.com/rawlick.photographer\nTelegram | https://t.me/rawlick_batumi\nПодарочный сертификат | https://photorawlick.wfolio.pro/gift-certificate',
   products: 'Гид по Батуми | https://batumi-guide.vercel.app\nФотогид по локациям | https://photorawlick.wfolio.pro/batumi_photoguide\nПозирование POSE 360 | https://pose-360.vercel.app',
 };
-const DEFAULT_SETTINGS = { galleryDays: 30, holidays: '31.12 Новый год\n14.02 День влюблённых\n23.02 23 февраля\n08.03 8 марта', templates: {}, holidaySent: {}, calendarToken: '', links: DEFAULT_LINKS };
+const DEFAULT_SETTINGS = { galleryDays: 30, holidays: '31.12 Новый год\n14.02 День влюблённых\n23.02 23 февраля\n08.03 8 марта', templates: {}, customTemplates: [], holidaySent: {}, calendarToken: '', links: DEFAULT_LINKS };
 
 // ===== Подключение к базе (Supabase) =====
 // Оба значения публичные: Project Settings → API Keys. Данные защищает вход по паролю + Row Level Security (supabase.sql).
@@ -285,7 +308,25 @@ const sheet = {
   close() { $('#dlg').hidden = true; $('#main').hidden = false; },
   get isOpen() { return !$('#dlg').hidden; },
 };
-function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// Подсказка внизу; с undo — с кнопкой «Отменить»
+function toast(text, undo) {
+  const t = $('#toast');
+  t.innerHTML = esc(text) + (undo ? ' <button type="button" id="undoBtn">Отменить</button>' : '');
+  t.hidden = false;
+  if (undo) $('#undoBtn').onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), undo ? 6000 : 2600);
+}
+// «Шаг назад»: снимок базы перед действием (сохранение, удаление, отметка «отправлено»);
+// «Отменить» в подсказке возвращает базу к снимку
+let undoSnap = null;
+const snap = () => { undoSnap = JSON.stringify(db); };
+function undoToast(text) {
+  const saved = undoSnap;
+  toast(text, () => { db = JSON.parse(saved); ensureShape(); save(); sheet.close(); render(); toast('Отменено'); });
+}
+const BACK = '<button type="button" class="back" data-back>‹ Назад</button>';
+const calBday = c => `${SUPABASE_URL}/functions/v1/crm-calendar?t=${db.settings.calendarToken}&bday=${c.id}`;
 // Ник или номер из того, что вставили: ник, @ник, ссылка instagram.com/… или t.me/…, wa.me/…, номер
 function parseHandle(source, v) {
   v = (v || '').trim();
@@ -322,26 +363,35 @@ function chatUrl(contact, text) {
   return contact.source === 'Telegram' ? `https://t.me/${encodeURIComponent(h)}` : `https://ig.me/m/${encodeURIComponent(h)}`;
 }
 // Лист «Отправить»: текст можно поправить; нажатие копирует текст и открывает чат
-function sendSheet(title, contact, text, onSent = () => {}) {
+// Все шаблоны для выбора при отправке: из «Настроек» и свои
+function allTemplates() {
+  const T = db.settings.templates;
+  return [...TEMPLATE_GROUPS.flatMap(([, , items]) => items.map(([k, name]) => [name, T[k]])),
+    ...db.settings.customTemplates.filter(t => t.text).map(t => [t.title || 'Мой шаблон', t.text])];
+}
+function sendSheet(title, contact, text, onSent = () => {}, vars = { имя: (contact.name || '').split(' ')[0] }) {
   const f = $('#form');
-  f.innerHTML = `<h2>${esc(title)}</h2>
+  const tpls = allTemplates();
+  f.innerHTML = `${BACK}<h2>${esc(title)}</h2>
     <div class="mut">${esc(contact.name || '')}${contactLine(contact) ? ' · ' + esc(contactLine(contact)) : ''}</div>
+    <select id="tplPick"><option value="">Взять другой шаблон…</option>${tpls.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>
     <textarea name="text" rows="8">${esc(text)}</textarea>
     <div class="actions"><button type="button" class="btn-ghost" id="sCancel">Отмена</button><button type="button" class="btn-ghost" id="sDone">Уже отправила</button><button class="btn-acc grow">${chatUrl(contact, '') ? 'Отправить в ' + esc(contact.source) : 'Скопировать текст'}</button></div>`;
+  $('#tplPick').onchange = e => { const t = tpls[+e.target.value]; if (t) f.text.value = fill(t[1], vars); };
   $('#sCancel').onclick = () => sheet.close();
-  $('#sDone').onclick = () => { onSent(); save(); sheet.close(); render(); };
+  $('#sDone').onclick = () => { snap(); onSent(); save(); sheet.close(); render(); undoToast('Отмечено как отправленное'); };
   f.onsubmit = e => {
     e.preventDefault();
     const msg = f.text.value;
     navigator.clipboard?.writeText(msg).catch(() => {}); // без await: открытие чата должно остаться в том же нажатии
     const url = chatUrl(contact, msg);
     if (url) window.open(url, '_blank');
-    onSent(); save(); sheet.close(); render();
-    toast(url && contact.source === 'WhatsApp' ? 'Открыла WhatsApp, нажмите «Отправить»' : 'Текст скопирован, вставьте его в чат');
+    snap(); onSent(); save(); sheet.close(); render();
+    undoToast(url && contact.source === 'WhatsApp' ? 'Открыла WhatsApp, нажмите «Отправить»' : 'Текст скопирован, вставьте его в чат');
   };
   sheet.open();
 }
-const sendOrder = (o, key, title, mark) => sendSheet(title, client(o.clientId), fill(db.settings.templates[key], orderVars(o)), mark ? () => (o.sent[mark] = day()) : undefined);
+const sendOrder = (o, key, title, mark) => sendSheet(title, client(o.clientId), fill(db.settings.templates[key], orderVars(o)), mark ? () => (o.sent[mark] = day()) : undefined, orderVars(o));
 
 // ===== Очередь «Отправить сегодня» =====
 // Праздники в «Настройках»: «ДД.ММ Название», по одному в строке
@@ -357,11 +407,11 @@ function queue() {
   const t = day(), T = db.settings.templates, items = [];
   for (const o of db.orders) {
     const c = client(o.clientId), v = orderVars(o);
-    if (o.date === t && !o.sent.remind) items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня в ${o.time || '?'}`, text: fill(T.remind, v), done: () => (o.sent.remind = t), o });
-    if (o.galleryUrl && !o.sent.gallery) items.push({ title: 'Отправить фото', who: c, sub: `галерея до ${fmtDate(o.galleryUntil)}`, text: fill(T.gallery, v), done: () => (o.sent.gallery = t), o });
+    if (o.date === t && !o.sent.remind) items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня в ${o.time || '?'}`, text: fill(T.remind, v), done: () => (o.sent.remind = t), o, vars: v });
+    if (o.galleryUrl && !o.sent.gallery) items.push({ title: 'Отправить фото', who: c, sub: `галерея до ${fmtDate(o.galleryUntil)}`, text: fill(T.gallery, v), done: () => (o.sent.gallery = t), o, vars: v });
     if (o.galleryUrl && o.galleryUntil && !o.sent.expiring) {
       const left = daysBetween(t, o.galleryUntil);
-      if (left >= 0 && left <= GALLERY_WARN_DAYS) items.push({ title: 'Галерея скоро закроется', who: c, sub: `закроется ${fmtDate(o.galleryUntil)}`, text: fill(T.expiring, v), done: () => (o.sent.expiring = t), o });
+      if (left >= 0 && left <= GALLERY_WARN_DAYS) items.push({ title: 'Галерея скоро закроется', who: c, sub: `закроется ${fmtDate(o.galleryUntil)}`, text: fill(T.expiring, v), done: () => (o.sent.expiring = t), o, vars: v });
     }
   }
   for (const s of db.certs) {
@@ -370,6 +420,13 @@ function queue() {
     if (left >= 0 && left <= CERT_WARN_DAYS) {
       const who = { name: s.recipient || s.buyer, source: s.source, ig: s.ig, tg: s.tg, wa: s.wa };
       items.push({ title: 'Сертификат скоро истечёт', who, sub: `№${s.code}, до ${fmtDate(s.expires)}`, text: fill(T.cert, { имя: (who.name || '').split(' ')[0], номер: s.code, сумма: money(s.amount), до: fmtLong(s.expires) }), done: () => (s.sent.expiring = t), cert: true });
+    }
+  }
+  // День рождения клиента: поздравление в день рождения (год в дате любой, сравниваем месяц и день)
+  for (const c of db.clients) {
+    if (c.birthday && c.birthday.slice(5) === t.slice(5) && c.bdaySent !== t.slice(0, 4)) {
+      const v = { имя: (c.name || '').split(' ')[0] };
+      items.push({ title: 'День рождения 🎂', who: c, sub: 'сегодня', text: fill(T.birthday, v), done: () => (c.bdaySent = t.slice(0, 4)), vars: v, bday: true });
     }
   }
   const holidays = holidaysAhead(t).map(h => {
@@ -384,7 +441,7 @@ function queue() {
 // datetime — «дата и время» одним полем (хранится как date + time), info — текст, handle — ник/ссылка/номер.
 function openForm(title, fields, obj, onSave, onDel, top = '') {
   const f = $('#form');
-  f.innerHTML = `<h2>${esc(title)}</h2>${top}` + fields.map(([k, label, type = 'text', opt]) => {
+  f.innerHTML = `${BACK}<h2>${esc(title)}</h2>${top}` + fields.map(([k, label, type = 'text', opt]) => {
     if (type === 'info') return `<div class="info">${esc(label)}</div>`;
     let input;
     if (type === 'seg') input = `<div class="seg">${opt.map(o => `<label><input type="radio" name="${k}" value="${esc(o)}"${o === obj[k] ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`;
@@ -396,7 +453,7 @@ function openForm(title, fields, obj, onSave, onDel, top = '') {
     return `<label>${esc(label)}${input}</label>`;
   }).join('') + `<div class="actions">${onDel ? '<button type="button" class="btn-ghost" id="fDel" style="color:var(--warn)">Удалить</button>' : ''}<button type="button" class="btn-ghost" id="fCancel">Отмена</button><button class="btn-acc grow">Сохранить</button></div>`;
   $('#fCancel').onclick = () => sheet.close();
-  if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить безвозвратно?')) { onDel(); save(); sheet.close(); render(); } };
+  if (onDel) $('#fDel').onclick = () => { if (confirm('Удалить?')) { snap(); onDel(); save(); sheet.close(); render(); undoToast('Удалено'); } };
   // Подсказка в поле контакта меняется вместе с выбранным каналом
   const hint = () => { const h = f.elements.handle, s = f.querySelector('input[name=source]:checked'); if (h && s) h.placeholder = CH_HINT[s.value]; };
   f.querySelectorAll('input[name=source]').forEach(r => (r.onchange = hint)); hint();
@@ -407,8 +464,9 @@ function openForm(title, fields, obj, onSave, onDel, top = '') {
       const [d = '', tm = ''] = (data.date || '').split('T');
       data.date = d; data.time = tm === '00:00' ? '' : tm; // 00:00 значит «время не указано»
     }
+    snap();
     if (onSave(data) === false) return; // валидация не прошла — форму не закрываем
-    save(); sheet.close(); render();
+    save(); sheet.close(); render(); undoToast('Сохранено');
   };
   sheet.open();
 }
@@ -444,7 +502,7 @@ function newShoot() {
 // После записи: сразу предложить добавить съёмку в Календарь
 function savedSheet(o) {
   const c = client(o.clientId);
-  $('#form').innerHTML = `<h2>Записала ✓</h2>
+  $('#form').innerHTML = `${BACK}<h2>Записала ✓</h2>
     <div class="info">${esc(c.name)} · ${esc(contactLine(c))}\n${fmtLong(o.date)}${o.time ? ', ' + o.time : ''}${o.place ? '\n' + esc(o.place) : ''}${o.category ? '\n' + esc(o.category) : ''}</div>
     <a class="btn btn-acc btn-big" id="calBtn" href="${calLink(o)}" target="_blank">📅 Добавить в Календарь</a>
     <div class="mut">Напоминание придёт в день съёмки в 10:00.</div>
@@ -475,11 +533,12 @@ function editShoot(o) {
 // Блок 3: выдача фотографий — вставила ссылку Wfolio, CRM формирует сообщение и открывает отправку
 function givePhotos(o) {
   openForm('Выдать фото', [
-    ['info', `${client(o.clientId).name} · ${fmtDate(o.date)}\nГалерея будет открыта ${db.settings.galleryDays} дней, до ${fmtLong(day(+db.settings.galleryDays || 30))}.`],
     ['galleryUrl', 'Ссылка на галерею Wfolio', 'url'],
   ], o, d => {
-    if (!/^https?:\/\//.test(d.galleryUrl || '')) return alert('Вставьте ссылку на галерею (начинается с https://)'), false;
-    o.galleryUrl = d.galleryUrl.trim(); o.galleryUntil = day(+db.settings.galleryDays || 30);
+    let url = (d.galleryUrl || '').trim();
+    if (url && !/^https?:\/\//.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\/\S+\.\S+/.test(url)) return alert('Вставьте ссылку на галерею Wfolio'), false;
+    o.galleryUrl = url; o.galleryUntil = day(+db.settings.galleryDays || 30);
     o.sent.gallery = ''; o.sent.expiring = '';
     setTimeout(() => sendOrder(o, 'gallery', 'Отправить фото', 'gallery'), 50);
   });
@@ -488,19 +547,41 @@ function editClient(c) {
   const isNew = !c;
   c ||= { source: 'Instagram' };
   const hist = isNew ? [] : ordersOf(c.id).sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(o => `${fmtDate(o.date)} · ${o.category || o.kind || 'съёмка'} · ${money(o.price)}`);
+  const top = !isNew && c.birthday ? `<div class="quick"><button type="button" class="btn-sm btn-acc" data-m="bday">🎂 Поздравить</button><a class="btn btn-sm" href="${calBday(c)}" target="_blank">📅 ДР в календарь</a></div>` : '';
   openForm(isNew ? 'Новый клиент' : c.name, [
     ...(hist.length ? [['info', `${isRepeat(c) ? 'Повторный клиент' : 'Новый клиент'}, съёмок: ${hist.length}\n${hist.join('\n')}`]] : []),
     ['person', 'Имя', 'text'], ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или ссылка', 'handle'],
+    ['birthday', 'День рождения (если знаете; год можно любой)', 'date'],
     ['notes', 'Заметки (что любит, пожелания)', 'textarea', 3],
   ], { ...c, person: c.name }, d => {
     if (!d.person.trim()) return alert('Укажите имя'), false;
-    c.name = d.person.trim(); c.notes = d.notes; setContact(c, d.source, d.handle);
+    c.name = d.person.trim(); c.notes = d.notes; c.birthday = d.birthday; setContact(c, d.source, d.handle);
     if (isNew) db.clients.push(Object.assign(c, { id: uid(), created: day() }));
   }, isNew ? null : () => {
     if (ordersOf(c.id).length && !confirm('У клиента есть съёмки, они тоже удалятся. Продолжить?')) return;
     db.orders = db.orders.filter(o => o.clientId !== c.id);
     db.clients = db.clients.filter(x => x !== c);
+  }, top);
+  $('#form').querySelector('[data-m="bday"]')?.addEventListener('click', () => {
+    const v = { имя: (c.name || '').split(' ')[0] };
+    sendSheet('Поздравить с днём рождения', c, fill(db.settings.templates.birthday, v), () => (c.bdaySent = day().slice(0, 4)), v);
   });
+}
+// Блок «Мои ссылки»: добавить ссылку прямо с главной
+function addLink() {
+  openForm('Новая ссылка', [['title', 'Название', 'text'], ['url', 'Ссылка', 'url'], ['group', 'Куда', 'seg', ['Персональные', 'Продукты']]], { group: 'Персональные' }, d => {
+    let url = (d.url || '').trim();
+    if (url && !/^https?:\/\//.test(url)) url = 'https://' + url;
+    if (!d.title.trim() || !/^https?:\/\/\S+\.\S+/.test(url)) return alert('Укажите название и ссылку'), false;
+    const key = d.group === 'Продукты' ? 'products' : 'my';
+    db.settings.links[key] = `${(db.settings.links[key] || '').trim()}\n${d.title.trim().replace(/\|/g, '/')} | ${url}`.trim();
+  });
+}
+// Списки на весь экран из квадратов главной
+function listScreen(title, rows, empty) {
+  $('#form').innerHTML = `${BACK}<h2>${esc(title)}</h2><div class="list">${list(rows, empty)}</div>`;
+  $('#form').onsubmit = e => e.preventDefault();
+  sheet.open();
 }
 // Блок 5: сертификаты
 function editCert(s) {
@@ -533,6 +614,12 @@ const TABS = { home: 'Сегодня', shoots: 'Съёмки', clients: 'Кли�
 let tab = 'home', shootFilter = 'Впереди', clientFilter = 'Все', query = '', period = 'Месяц';
 let queueCache = { items: [], holidays: [] };
 const list = (rows, empty) => rows.length ? rows.join('') : `<div class="empty">${empty}</div>`;
+let homeLists = { qRows: [], rRows: [] };
+// «Пора напомнить о себе»: давно не снимались, нет будущих съёмок и недавно не писали
+function remindList() {
+  const t = day();
+  return db.clients.filter(c => { const l = lastShoot(c); return l && l < t && daysBetween(l, t) >= REMIND_DAYS && !ordersOf(c.id).some(o => o.date >= t) && !(c.comebackSent && daysBetween(c.comebackSent, t) < REMIND_DAYS); });
+}
 const legend = `<div class="legend"><span><i style="background:var(--up)"></i>впереди</span><span><i style="background:var(--ok)"></i>фото выданы</span><span><i style="background:var(--cert)"></i>сертификат</span><span><i style="background:var(--warn)"></i>ждёт фото</span></div>`;
 
 // Строка съёмки: имя, под ним контакт, дата и выделенное время, место
@@ -562,18 +649,22 @@ const VIEWS = {
     queueCache = queue();
     const { items, holidays } = queueCache;
     const upcoming = db.orders.filter(o => o.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 10);
-    const remind = db.clients.filter(c => { const l = lastShoot(c); return l && l < t && daysBetween(l, t) >= REMIND_DAYS && !ordersOf(c.id).some(o => o.date >= t) && !(c.comebackSent && daysBetween(c.comebackSent, t) < REMIND_DAYS); });
+    const remind = remindList();
     const qRows = [
       ...items.map((q, i) => `<div class="row"><div class="avatar ${q.cert ? 'cert' : q.o ? color(q.o) : ''}">${esc(initials(q.who.name))}</div><div class="main" data-q="${i}"><div class="t">${esc(q.who.name || '')}</div><div class="handle">${esc(contactLine(q.who))}</div><div class="mut">${esc(q.title)}, ${esc(q.sub)}</div></div><button class="btn-acc btn-sm" data-q="${i}">Отправить</button></div>`),
       ...holidays.map(h => `<div class="row"><div class="avatar cert">🎁</div><div class="main"><div class="t">${esc(h.name)} через ${h.days} дн.</div><div class="mut">предложить сертификат, осталось ${h.left.length}</div>
         <details><summary>Кому отправить</summary>${h.left.map(c => `<div class="row"><div class="main"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div></div><button class="btn-sm btn-acc" data-hol="${h.date}|${c.id}">Отправить</button></div>`).join('')}</details></div></div>`),
     ];
+    homeLists = { qRows, rRows: remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div><button class="btn-sm btn-acc" data-comeback="${c.id}">Написать</button></div>`) };
+    const peekQ = [...items.map(q => q.who.name), ...holidays.map(h => h.name)].filter(Boolean).join(', ');
     return `<button class="btn-go btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
       <div class="stack">
         <div class="card"><h3>Съёмки впереди <span>${upcoming.length}</span></h3>${list(upcoming.map(o => shootRow(o, o.date === t ? `<button class="btn-sm" data-onsite="${o.id}">Я на месте</button>` : '')), 'Пока ничего не запланировано')}</div>
-        <div class="card"><h3>Отправить сегодня <span>${items.length + holidays.length}</span></h3>${list(qRows, 'Сегодня отправлять нечего ✨')}</div>
-        <div class="card"><h3>Пора напомнить о себе <span>${remind.length}</span></h3>${list(remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div><button class="btn-sm btn-acc" data-comeback="${c.id}">Написать</button></div>`), 'Никого, все на связи')}</div>
-        <div class="card links"><h3>Мои ссылки</h3>${linksGroup('Персональные ссылки', db.settings.links.my)}${linksGroup('Мои продукты', db.settings.links.products)}</div>
+        <div class="tiles">
+          <div class="card tile" data-act="show-queue"><h3>Отправить сегодня</h3><div class="n">${items.length + holidays.length}</div><div class="peek">${esc(peekQ) || 'нечего ✨'}</div></div>
+          <div class="card tile" data-act="show-remind"><h3>Напомнить о себе</h3><div class="n">${remind.length}</div><div class="peek">${esc(remind.map(c => c.name).join(', ')) || 'все на связи'}</div></div>
+        </div>
+        <div class="card links"><h3>Мои ссылки <button class="btn-sm" data-act="add-link">＋ Добавить</button></h3>${linksGroup('Персональные ссылки', db.settings.links.my)}${linksGroup('Мои продукты', db.settings.links.products)}</div>
       </div>`;
   },
   shoots() {
@@ -582,19 +673,22 @@ const VIEWS = {
     const rows = db.orders.filter(F[shootFilter]).sort((a, b) => shootFilter === 'Впереди' ? (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) : (b.date || '').localeCompare(a.date || ''));
     return `<div class="page-title"><h1>Съёмки</h1><button class="btn-acc btn-sm" data-act="new-shoot">＋ Запись</button></div>
       <div class="chips">${Object.keys(F).map(k => `<button class="chip ${k === shootFilter ? 'on' : ''}" data-sf="${k}">${k}</button>`).join('')}</div>${legend}
-      <div class="card list">${list(rows.map(o => shootRow(o, o.date && o.date <= t ? `<button class="btn-sm ${o.galleryUrl ? '' : 'btn-acc'}" data-give="${o.id}">${o.galleryUrl ? 'Сменить ссылку' : 'Выдать фото'}</button>` : '')), 'Здесь пусто')}</div>`;
+      <div class="card list">${list(rows.map(o => shootRow(o, o.galleryUrl
+        ? `<button class="btn-sm" data-expire="${o.id}">Напомнить${o.galleryUntil ? ' · ' + fmtDate(addDays(o.galleryUntil, -GALLERY_WARN_DAYS)) : ''}</button>`
+        : o.date && o.date <= t ? `<button class="btn-sm btn-acc" data-give="${o.id}">Выдать фото</button>` : '')), 'Здесь пусто')}</div>`;
   },
   clients() {
     const q = query.toLowerCase();
     const rows = db.clients.filter(c => (clientFilter === 'Все' || (clientFilter === 'Новые') !== isRepeat(c)) &&
       (!q || [c.name, c.ig, c.tg, c.wa, c.notes].join(' ').toLowerCase().includes(q)))
-      .sort((a, b) => (lastShoot(b) || '').localeCompare(lastShoot(a) || ''));
+      // по алфавиту: сначала русские имена, английские — внизу
+      .sort((a, b) => /^[a-z]/i.test(a.name.trim()) - /^[a-z]/i.test(b.name.trim()) || a.name.localeCompare(b.name, 'ru'));
     return `<div class="page-title"><h1>Клиенты</h1><button class="btn-sm" data-act="new-client">＋ Клиент</button></div>
       <div class="toolbar"><input id="q" placeholder="Поиск: имя, ник, телефон" autocomplete="off" value="${esc(query)}"></div>
       <div class="chips">${['Все', 'Новые', 'Повторные'].map(k => `<button class="chip ${k === clientFilter ? 'on' : ''}" data-cf="${k}">${k}</button>`).join('')}</div>
       <div class="card list">${list(rows.map(c => { const os = ordersOf(c.id); return `<div class="row"><div class="avatar">${esc(initials(c.name))}</div>
         <div class="main" data-client="${c.id}"><div class="t">${esc(c.name)} <span class="tag ${isRepeat(c) ? 'ok' : ''}">${isRepeat(c) ? 'повторный' : 'новый'}</span></div>
-        <div class="handle">${esc(contactLine(c))}</div><div class="mut">съёмок ${os.length}, ${money(os.reduce((s, o) => s + (+o.price || 0), 0))}</div></div>
+        <div class="handle">${esc(contactLine(c))}</div><div class="mut">съёмок ${os.length}, ${money(os.reduce((s, o) => s + (+o.price || 0), 0))}${c.birthday ? ' · 🎂 ' + c.birthday.slice(8, 10) + '.' + c.birthday.slice(5, 7) : ''}</div></div>
         ${handleOf(c) ? `<button class="btn-sm" data-chat="${c.id}">Написать</button>` : ''}</div>`; }), 'Никого не найдено')}</div>`;
   },
   certs() {
@@ -614,6 +708,10 @@ const VIEWS = {
     const ids = [...new Set(done.map(o => o.clientId))];
     const repeat = ids.filter(id => isRepeat(client(id))).length;
     const certs = db.certs.filter(s => inPeriod(s.sold)).length;
+    // График роста: доход по месяцам за последние 12 месяцев
+    const months = [...Array(12)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
+    const byMonth = months.map(m => db.orders.filter(o => (o.date || '').startsWith(m) && o.date <= t).reduce((s, o) => s + (+o.price || 0), 0));
+    const maxM = Math.max(1, ...byMonth);
     return `<div class="page-title"><h1>Статистика</h1></div>
       <div class="chips">${['Месяц', 'Год', 'Всё'].map(k => `<button class="chip ${k === period ? 'on' : ''}" data-period="${k}">${k}</button>`).join('')}</div>
       <div class="kpis">
@@ -621,33 +719,31 @@ const VIEWS = {
         <div class="card kpi"><div class="mut">Съёмок проведено</div><div class="v">${done.length}</div></div>
         <div class="card kpi"><div class="mut">Повторные клиенты</div><div class="v">${repeat}</div><div class="mut">из ${ids.length}</div></div>
         <div class="card kpi"><div class="mut">Сертификатов продано</div><div class="v">${certs}</div></div>
-      </div>`;
+      </div>
+      <div class="card" style="margin-top:14px"><h3>Доход по месяцам</h3><div class="bars">${byMonth.map((v, i) => `<div><b>${v ? (v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'к' : v) : ''}</b><i style="height:${v / maxM * 100}%"></i><span>${new Date(months[i] + '-15').toLocaleDateString('ru-RU', { month: 'short' }).slice(0, 3)}</span></div>`).join('')}</div></div>`;
   },
   settings() {
     const s = db.settings;
+    const tplBlocks = TEMPLATE_GROUPS.map(([g, c, items]) => `<div class="card tblock" style="--c:${c}"><h3>${g}</h3>` +
+      items.map(([k, name]) => `<label class="mut" style="display:block;margin-top:8px">${name}<textarea data-tpl="${k}" rows="4">${esc(s.templates[k])}</textarea></label>`).join('') + '</div>').join('');
+    const custom = s.customTemplates.map((t, i) => `<div class="ctpl"><input data-ctitle="${i}" value="${esc(t.title)}" placeholder="Название шаблона" autocomplete="off"><textarea data-ctext="${i}" rows="4" placeholder="Текст. Можно {имя}">${esc(t.text)}</textarea><button class="btn-sm btn-ghost" data-act="del-tpl" data-i="${i}" style="justify-self:start">Удалить</button></div>`).join('');
     return `<div class="page-title"><h1>Настройки</h1></div>
       <div class="stack">
-        <div class="card"><h3>Шаблоны сообщений</h3>
-          <p class="mut">Подстановки: {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма}</p>
-          ${TEMPLATE_GROUPS.map(([g, items]) => `<div class="group-title">${g}</div>` + items.map(([k, name]) => `<label class="mut" style="display:block;margin-top:8px">${name}<textarea data-tpl="${k}" rows="4">${esc(s.templates[k])}</textarea></label>`).join('')).join('')}
-        </div>
+        <p class="mut" style="margin:0 2px">Шаблоны сообщений. Подстановки: {имя} {дата} {время} {место} {ссылка} {до} {праздник} {номер} {сумма}</p>
+        ${tplBlocks}
+        <div class="card tblock" style="--c:var(--ink)"><h3>Мои шаблоны <button class="btn-sm" data-act="add-tpl">＋ Добавить</button></h3>${custom || '<div class="empty">Свои тексты появятся здесь. Выбрать их можно при отправке любого сообщения.</div>'}</div>
         <div class="card"><h3>Праздники</h3>
           <p class="mut">По одному в строке: число и название, например «31.12 Новый год». За ${HOLIDAY_DAYS} дней CRM предложит разослать сертификаты.</p>
           <textarea id="holidays" rows="5">${esc(s.holidays)}</textarea>
           <label class="mut" style="display:block;margin-top:12px">Сколько дней открыта галерея<input id="galleryDays" type="number" min="1" value="${esc(s.galleryDays)}"></label>
         </div>
         <div class="card"><h3>Мои ссылки</h3>
-          <p class="mut">По одной в строке: «Название | ссылка».</p>
-          <label class="mut">Личные<textarea id="linksMy" rows="5">${esc(s.links.my)}</textarea></label>
+          <p class="mut">По одной в строке: «Название | ссылка». Добавлять можно и на главной кнопкой «＋».</p>
+          <label class="mut">Персональные<textarea id="linksMy" rows="5">${esc(s.links.my)}</textarea></label>
           <label class="mut" style="display:block;margin-top:10px">Продукты<textarea id="linksProducts" rows="4">${esc(s.links.products)}</textarea></label>
         </div>
         <button class="btn-acc btn-big" data-act="save-settings">Сохранить настройки</button>
-        <div class="card"><h3>Данные</h3>
-          <div class="actions"><button class="btn-sm" data-act="export">Скачать копию</button><button class="btn-sm" data-act="import">Загрузить копию</button><button class="btn-sm btn-ghost" data-act="logout">Выйти</button></div>
-          <p class="mut">Копию на всякий случай делайте раз в месяц.</p>
-          <p class="mut">Версия: ${APP_VERSION}</p>
-          <button class="btn-sm btn-ghost" data-act="debug">${(() => { try { return localStorage.getItem('crm-debug') === '1'; } catch (e) { return false; } })() ? 'Выключить диагностику касаний' : 'Включить диагностику касаний'}</button>
-        </div>
+        <div class="card"><div class="actions"><button class="btn-sm grow" data-act="export">Скачать копию</button><button class="btn-sm grow" data-act="import">Загрузить копию</button></div></div>
       </div>`;
   },
 };
@@ -660,10 +756,11 @@ function render() {
 
 // ===== События (делегирование) =====
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-chat],[data-onsite],[data-comeback],[data-copy]');
-  if (!el || e.target.closest('#dlg,summary') || (e.target.closest('a') && !el.dataset.copy)) return;
+  const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-expire],[data-chat],[data-onsite],[data-comeback],[data-copy],[data-back]');
+  if (!el || e.target.closest('summary') || (e.target.closest('a') && !el.dataset.copy)) return;
   const d = el.dataset;
-  if (d.tab) { tab = d.tab; sheet.close(); render(); scrollTo(0, 0); }
+  if (d.back !== undefined) sheet.close();
+  else if (d.tab) { tab = d.tab; sheet.close(); render(); scrollTo(0, 0); }
   else if (d.sf) { shootFilter = d.sf; render(); }
   else if (d.cf) { clientFilter = d.cf; render(); }
   else if (d.period) { period = d.period; render(); }
@@ -671,36 +768,43 @@ document.addEventListener('click', e => {
   else if (d.client) editClient(db.clients.find(c => c.id === d.client));
   else if (d.cert) editCert(db.certs.find(c => c.id === d.cert));
   else if (d.give) givePhotos(db.orders.find(o => o.id === d.give));
+  else if (d.expire) sendOrder(db.orders.find(o => o.id === d.expire), 'expiring', 'Галерея скоро закроется', 'expiring');
   else if (d.onsite) sendOrder(db.orders.find(o => o.id === d.onsite), 'onsite', 'Я на месте');
-  else if (d.q) { const q = queueCache.items[+d.q]; if (q) sendSheet(q.title, q.who, q.text, q.done); }
+  else if (d.q) { const q = queueCache.items[+d.q]; if (q) sendSheet(q.title, q.who, q.text, q.done, q.vars); }
   else if (d.hol) {
     const [date, cid] = d.hol.split('|'), c = client(cid), h = queueCache.holidays.find(x => x.date === date);
-    sendSheet(h.name, c, fill(db.settings.templates.holiday, { имя: c.name.split(' ')[0], праздник: h.name }), () => { (db.settings.holidaySent[date] ||= []).push(cid); });
+    const v = { имя: c.name.split(' ')[0], праздник: h.name };
+    sendSheet(h.name, c, fill(db.settings.templates.holiday, v), () => { (db.settings.holidaySent[date] ||= []).push(cid); }, v);
   }
   else if (d.comeback) { const c = client(d.comeback); sendSheet('Напомнить о себе', c, fill(db.settings.templates.comeback, { имя: c.name.split(' ')[0] }), () => (c.comebackSent = day())); }
   else if (d.chat) { const c = client(d.chat); sendSheet('Написать', c, `${c.name.split(' ')[0]}, привет! `); }
   else if (d.copy) { navigator.clipboard?.writeText(d.copy).then(() => toast('Ссылка скопирована'), () => toast('Не получилось скопировать')); }
   else if (d.act === 'new-shoot') newShoot();
+  else if (d.act === 'show-queue') listScreen('Отправить сегодня', homeLists.qRows, 'Сегодня отправлять нечего ✨');
+  else if (d.act === 'show-remind') listScreen('Пора напомнить о себе', homeLists.rRows, 'Никого, все на связи');
+  else if (d.act === 'add-link') addLink();
+  else if (d.act === 'add-tpl') { collectSettings(); db.settings.customTemplates.push({ id: uid(), title: '', text: '' }); save(); render(); document.querySelector(`[data-ctitle="${db.settings.customTemplates.length - 1}"]`)?.scrollIntoView({ block: 'center' }); }
+  else if (d.act === 'del-tpl') { if (confirm('Удалить шаблон?')) { collectSettings(); snap(); db.settings.customTemplates.splice(+d.i, 1); save(); render(); undoToast('Шаблон удалён'); } }
   else if (d.act === 'new-client') editClient();
   else if (d.act === 'new-cert') editCert();
   else if (d.act === 'retry' && dirty) save();
-  else if (d.act === 'save-settings') {
-    const s = db.settings;
-    s.galleryDays = Math.max(1, +$('#galleryDays').value || 30);
-    s.holidays = $('#holidays').value;
-    s.links = { my: $('#linksMy').value, products: $('#linksProducts').value };
-    document.querySelectorAll('[data-tpl]').forEach(t => (s.templates[t.dataset.tpl] = t.value));
-    save(); toast('Настройки сохранены');
-  }
+  else if (d.act === 'save-settings') { collectSettings(); save(); toast('Настройки сохранены'); }
   else if (d.act === 'export') {
     const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' }));
     Object.assign(document.createElement('a'), { href: url, download: `rawlick-crm-${day()}.json` }).click();
   }
   else if (d.act === 'import') $('#importFile').click();
-  else if (d.act === 'logout') logout();
-  // Диагностика касаний для приложения с экрана «Домой» (там нельзя дописать ?debug в адрес); включается после перезапуска
-  else if (d.act === 'debug') { try { const on = localStorage.getItem('crm-debug') === '1'; on ? localStorage.removeItem('crm-debug') : localStorage.setItem('crm-debug', '1'); location.reload(); } catch (e) { toast('Не получилось: ' + e.message); } }
 });
+// Забрать в базу всё, что введено на экране «Настройки» (вызывается перед сохранением и перед «＋»/«Удалить» шаблона)
+function collectSettings() {
+  const s = db.settings, v = sel => document.querySelector(sel)?.value;
+  if (!$('#holidays')) return; // экран настроек не открыт
+  s.galleryDays = Math.max(1, +v('#galleryDays') || 30);
+  s.holidays = v('#holidays');
+  s.links = { my: v('#linksMy'), products: v('#linksProducts') };
+  document.querySelectorAll('[data-tpl]').forEach(t => (s.templates[t.dataset.tpl] = t.value));
+  s.customTemplates.forEach((t, i) => { t.title = v(`[data-ctitle="${i}"]`) ?? t.title; t.text = v(`[data-ctext="${i}"]`) ?? t.text; });
+}
 $('#importFile').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   try {
@@ -710,12 +814,6 @@ $('#importFile').onchange = async e => {
   } catch (err) { alert('Не удалось загрузить: ' + err.message); }
   e.target.value = '';
 };
-async function logout() {
-  if (dirty && !confirm('Есть несохранённые изменения, при выходе они пропадут. Выйти?')) return;
-  await sb.auth.signOut();
-  try { localStorage.removeItem(KEY); } catch (e) {} // не оставлять базу клиентов на чужом устройстве
-  db = null; dirty = false; showLogin();
-}
 
 // ===== Вход и запуск =====
 function showLogin(msg = '') {
@@ -761,7 +859,7 @@ window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); })
 
 // ===== Диагностика касаний: открыть сайт с ?debug в адресе =====
 // Панель вверху показывает, какой элемент оказался под пальцем, получило ли поле фокус и ошибки JS.
-// Панель не перехватывает касания (pointer-events:none). Включается ещё в «Настройках» (для приложения с экрана «Домой»).
+// Панель не перехватывает касания (pointer-events:none). Включается ?debug в адресе или флагом localStorage crm-debug=1.
 // Ей нашли причину залипания 30.11: в старом режиме веб-приложения iOS не показывала клавиатуру.
 let debugOn = false; try { debugOn = /[?&]debug\b/.test(location.search) || localStorage.getItem('crm-debug') === '1'; } catch (e) {}
 if (debugOn) {

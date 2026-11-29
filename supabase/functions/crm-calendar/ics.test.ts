@@ -1,6 +1,6 @@
 // deno test — проверки построения календаря (без сети)
 import assert from 'node:assert/strict';
-import { buildIcs, escapeText, fold } from './ics.ts';
+import { buildBirthdayIcs, buildIcs, escapeText, fold } from './ics.ts';
 
 const now = new Date('2026-11-29T10:00:00Z');
 const db = {
@@ -62,4 +62,15 @@ Deno.test('buildIcs: onlyId — только одна съёмка, даже с�
   assert.ok(one.includes('UID:o1@'));
   assert.ok(buildIcs(db, now, 'o3').includes('UID:o3@'));
   assert.ok(!buildIcs(db, now, 'нет').includes('VEVENT'));
+});
+
+Deno.test('buildBirthdayIcs: ежегодное событие, ближайшая дата, напоминание в 10:00', () => {
+  const ics = buildBirthdayIcs({ id: 'c9', name: 'Нино', source: 'Instagram', ig: 'nino', birthday: '1990-03-08' }, now);
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20270308')); // 08.03.2026 уже прошло относительно 29.11.2026
+  assert.ok(ics.includes('RRULE:FREQ=YEARLY'));
+  assert.ok(ics.includes('TRIGGER:PT10H'));
+  assert.ok(ics.includes('SUMMARY:🎂 Нино: день рождения'));
+  const soon = buildBirthdayIcs({ id: 'c8', name: 'Ира', birthday: '2001-12-05' }, now);
+  assert.ok(soon.includes('DTSTART;VALUE=DATE:20261205'));
+  assert.ok(!buildBirthdayIcs({ id: 'x', name: 'Без даты' }, now).includes('VEVENT'));
 });
