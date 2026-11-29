@@ -163,7 +163,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · статус-строка';  // видна в «Настройках»: проверить, что телефон загрузил свежую версию
+const APP_VERSION = '30.11 · вход без блокировки'; // видна в «Настройках»: проверить, что телефон загрузил свежую версию
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках»
@@ -195,7 +195,12 @@ const DEFAULT_SETTINGS = { galleryDays: 30, holidays: '31.12 Новый год\n
 // Оба значения публичные: Project Settings → API Keys. Данные защищает вход по паролю + Row Level Security (supabase.sql).
 const SUPABASE_URL = 'https://uevlqwiztuslltqbhxiu.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_TlVXu12GnWT6ys8j35RMtw_xNo5SdwV'; // publishable-ключ (замена anon)
-const sb = window.supabase && !SUPABASE_URL.startsWith('YOUR-') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+// lock без navigator.locks: в приложении с экрана «Домой» iPhone блокировка браузера могла не отдаваться и вход зависал.
+// CRM открыта в одном окне, поэтому межвкладочная блокировка не нужна.
+const sb = window.supabase && !SUPABASE_URL.startsWith('YOUR-')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { lock: (name, timeout, fn) => fn() } })
+  : null;
+const dbg = t => window.__dbg?.(t); // строка в панели диагностики (если она включена)
 
 // ===== Хранилище =====
 // Вся база — один JSON в строке crm_state. version защищает от перезаписи: сохраняем, только если
@@ -725,10 +730,16 @@ function showApp() {
 async function start() {
   if (!window.supabase) return showLogin('Не загрузилась библиотека базы. Проверьте интернет и обновите страницу.');
   if (!sb) return showLogin('Сайт ещё не подключён к базе: впишите SUPABASE_URL и SUPABASE_ANON_KEY в index.html.');
-  const { data: { session } } = await sb.auth.getSession(); // сессия запоминается: вход нужен один раз на устройстве
+  dbg('start: проверяю вход');
+  // сессия запоминается: вход нужен один раз на устройстве; ждём не дольше 6 секунд, чтобы экран не висел пустым
+  const timeout = new Promise(r => setTimeout(() => r('timeout'), 6000));
+  const res = await Promise.race([sb.auth.getSession().catch(e => ({ error: e })), timeout]);
+  if (res === 'timeout') { dbg('start: проверка входа зависла'); return showLogin('Не удалось проверить вход. Войдите ещё раз.'); }
+  const session = res?.data?.session;
+  dbg('start: сессия ' + (session ? 'есть' : 'нет'));
   if (!session) return showLogin();
-  try { await load(); } catch (e) { return showLogin('Не удалось загрузить данные: ' + e.message); }
-  showApp();
+  try { await load(); } catch (e) { dbg('load: ' + e.message); return showLogin('Не удалось загрузить данные: ' + e.message); }
+  dbg('start: данные загружены'); showApp();
 }
 $('#loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -752,7 +763,8 @@ window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); })
 // ===== Диагностика касаний: открыть сайт с ?debug в адресе =====
 // Панель вверху показывает, какой элемент оказался под пальцем, получило ли поле фокус и ошибки JS.
 // Панель не перехватывает касания (pointer-events:none). Нужна, чтобы найти причину залипания полей на iPhone.
-let debugOn = false; try { debugOn = /[?&]debug\b/.test(location.search) || localStorage.getItem('crm-debug') === '1'; } catch (e) {}
+// shortcut: в приложении с экрана «Домой» диагностика включена всегда, пока ищем причину залипания; убрать, когда починим
+let debugOn = navigator.standalone === true; try { debugOn ||= /[?&]debug\b/.test(location.search) || localStorage.getItem('crm-debug') === '1'; } catch (e) {}
 if (debugOn) {
   const box = document.createElement('pre');
   box.style.cssText = 'position:fixed;left:6px;right:6px;top:calc(6px + env(safe-area-inset-top));z-index:99;margin:0;padding:8px;font:11px/1.35 ui-monospace,monospace;background:#000d;color:#7f7;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';
@@ -766,6 +778,9 @@ if (debugOn) {
   document.addEventListener('focusout', e => log(`blur ${desc(e.target)}`));
   window.addEventListener('error', e => log(`ERROR ${e.message} @${e.lineno}`));
   window.addEventListener('unhandledrejection', e => log(`REJECT ${e.reason?.message || e.reason}`));
+  window.__dbg = log;
+  // «пульс»: если число перестаёт расти — страница зависла (занят основной поток)
+  let n = 0; setInterval(() => { lines[0] = lines[0].replace(/ \| жив \d+с$/, '') + ` | жив ${++n}с`; box.textContent = lines.join('\n'); }, 1000);
   box.textContent = lines.join('\n');
 }
 
