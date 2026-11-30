@@ -193,7 +193,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · без мест встречи'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
+const APP_VERSION = '30.11 · «Ждут фото» на главной'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках».
@@ -717,6 +717,8 @@ const VIEWS = {
     const { items, holidays } = queueCache;
     const upcoming = db.orders.filter(o => o.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 10);
     const remind = remindList();
+    // Ждут фото: съёмка прошла (сегодняшняя ещё в «Съёмках впереди»), ссылки на галерею нет; сначала самые давние
+    const waiting = db.orders.filter(o => o.date && o.date < t && !o.galleryUrl).sort((a, b) => a.date.localeCompare(b.date));
     const qRows = [
       ...items.map((q, i) => `<div class="row"><div class="avatar ${q.cert ? 'cert' : q.o ? color(q.o) : ''}">${esc(initials(q.who.name))}</div><div class="main" data-q="${i}"><div class="t">${esc(q.who.name || '')}</div><div class="handle">${esc(contactLine(q.who))}</div><div class="mut">${esc(q.title)}, ${esc(q.sub)}</div></div><button class="btn-acc btn-sm" data-q="${i}">Отправить</button></div>`),
       ...holidays.map(h => `<div class="row"><div class="avatar cert">🎁</div><div class="main"><div class="t">${esc(h.name)} через ${h.days} дн.</div><div class="mut">предложить сертификат, осталось ${h.left.length}</div>
@@ -727,6 +729,7 @@ const VIEWS = {
     return `<button class="btn-go btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
       <div class="stack">
         <div class="card"><h3>Съёмки впереди <span>${upcoming.length}</span></h3>${list(upcoming.map(o => shootRow(o, o.date === t ? `<button class="btn-sm" data-onsite="${o.id}">Я на месте</button>` : '')), 'Пока ничего не запланировано')}</div>
+        ${waiting.length ? `<div class="card"><h3>Ждут фото <span>${waiting.length}</span></h3>${list(waiting.map(o => shootRow(o, `<button class="btn-sm btn-acc" data-give="${o.id}">Выдать фото</button>`)))}</div>` : ''}
         <div class="tiles">
           <div class="card tile" data-act="show-queue"><h3>Отправить сегодня</h3><div class="n">${items.length + holidays.length}</div><div class="peek">${esc(peekQ) || 'нечего ✨'}</div></div>
           <div class="card tile" data-act="show-remind"><h3>Напомнить о себе</h3><div class="n">${remind.length}</div><div class="peek">${esc(remind.map(c => c.name).join(', ')) || 'все на связи'}</div></div>
