@@ -99,6 +99,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:4px}
 .fold summary::after{content:'›';color:var(--acc);font-size:22px;line-height:1;transform:rotate(90deg);transition:transform .2s}
 .fold[open] summary::after{transform:rotate(-90deg)}
 .fold summary .mut{margin-left:auto;margin-right:12px}
+.card.fold{border-top:1px solid var(--line)}
+.card.fold>summary{padding:0}
+.card.fold>summary h3{flex:1;margin-right:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);display:flex;justify-content:space-between}
+.card.fold[open]>summary{margin-bottom:6px}
 /* Два квадрата рядом на главной: «Отправить сегодня» и «Напомнить о себе» */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tile{cursor:pointer;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
@@ -179,6 +183,12 @@ form.sheet label{font-size:12.5px;color:var(--mut);display:grid;gap:5px}
 const CATEGORIES = ['Индивидуальная женская', 'Индивидуальная мужская', 'Love story', 'Семейная', 'Мероприятие', 'Квартира', 'Сертификат'];
 // Канал — где общаемся с клиентом; через него же уходят сообщения
 const CHANNELS = ['Instagram', 'Telegram', 'WhatsApp'];
+// Группа записи: на главной только «Съёмка впереди»; остальные — в «Съёмках» и в базе клиентов
+const GROUPS = ['Съёмка впереди', 'Клиент', 'Бартер', 'Сертификат', 'Кафе', 'Отель'];
+const CLIENT_GROUPS = GROUPS.slice(1);
+const MAIL_GROUPS = ['Бартер', 'Кафе', 'Отель']; // им рассылка раз в месяц с напоминанием
+const groupOf = c => c?.group || 'Клиент';
+const onHome = o => !o.group || o.group === 'Съёмка впереди';
 const CH_FIELD = { Instagram: 'ig', Telegram: 'tg', WhatsApp: 'wa' };
 // Значки соцсетей (упрощённые, фирменного цвета) — видно, куда уйдёт сообщение
 const CH_ICON = {
@@ -193,7 +203,7 @@ const REMIND_DAYS = 180;      // «пора напомнить о себе», е
 const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за столько дней
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
-const APP_VERSION = '30.11 · «Ждут фото» на главной'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
+const APP_VERSION = '01.12 · группы, база клиентов, рассылка'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках».
@@ -206,6 +216,7 @@ const DEFAULT_TEMPLATES = {
   expiring: '{имя}, галерея закроется через 3 дня, {до}. [Успейте|Успей] скачать: {ссылка}',
   cert: '{имя}, напоминаю про подарочный сертификат №{номер} на {сумма}. Он действует до {до}. Выберем день? [Напишите, когда вам удобно|Напиши, когда тебе удобно], подстроюсь.',
   holiday: '{имя}, скоро {праздник}! Если [ломаете|ломаешь] голову над подарком, есть идея: сертификат на фотосессию. Оформлю за пару минут и пришлю красивую открытку, останется только подарить.',
+  monthly: '{имя}, привет! Как [ваши|твои] дела? Если в этом месяце понадобятся фото для меню, соцсетей или мероприятия, я на связи. Можно и по бартеру, обсудим.',
   comeback: '{имя}, привет! Давно не виделись, как [вы|ты]? Захочется новых фото, [пишите|пиши]. Придумаем что-нибудь красивое.',
   birthday: '{имя}, с днём рождения! 🎉 Пусть этот год будет тёплым, ярким и щедрым на красивые моменты. Обнимаю!',
   studio: 'В студии я снимаю только в одной, Light Batumi (instagram.com/light.batumi). Там разные интерьеры и фоны, профессиональный свет и всё, что нужно для красивой съёмки.',
@@ -217,7 +228,7 @@ const TEMPLATE_GROUPS = [
   ['Во время съёмки', 'var(--warn)', [['onsite', 'Я на месте']]],
   ['После съёмки', 'var(--ok)', [['gallery', 'Фото готовы, ссылка на галерею'], ['expiring', 'Галерея закроется через 3 дня']]],
   ['Сертификаты', 'var(--cert)', [['cert', 'Сертификат скоро истечёт'], ['holiday', 'Праздник: предложить сертификат']]],
-  ['Напоминание о себе', '#5ab8ff', [['comeback', 'Давно не снимались']]],
+  ['Напоминание о себе', '#5ab8ff', [['comeback', 'Давно не снимались'], ['monthly', 'Рассылка раз в месяц (бартер, кафе, отели)']]],
   ['День рождения', '#ff7eb6', [['birthday', 'Поздравление']]],
   ['Ответы на вопросы', '#3fd0c9', [['studio', 'Про студию']]],
 ];
@@ -478,9 +489,52 @@ function queue() {
   }
   const holidays = holidaysAhead(t).map(h => {
     const sent = db.settings.holidaySent[h.date] || [];
-    return { ...h, left: db.clients.filter(c => handleOf(c) && !sent.includes(c.id)) };
+    return { ...h, left: db.clients.filter(c => handleOf(c) && !['Кафе', 'Отель'].includes(groupOf(c)) && !sent.includes(c.id)) };
   }).filter(h => h.left.length);
-  return { items, holidays };
+  const mailLeft = mailingLeft().length;
+  return { items, holidays, mailLeft };
+}
+
+// Рассылка раз в месяц: кому из бартера, кафе и отелей ещё не писали в этом месяце
+const mailingLeft = () => db.clients.filter(c => MAIL_GROUPS.includes(groupOf(c)) && handleOf(c) && (c.mailed || '').slice(0, 7) !== day().slice(0, 7));
+let mailGroup = 'Бартер';
+function mailingScreen() {
+  const month = day().slice(0, 7);
+  const rows = db.clients.filter(c => groupOf(c) === mailGroup && handleOf(c)).sort((a, b) => a.name.localeCompare(b.name, 'ru')).map(c => {
+    const sent = (c.mailed || '').slice(0, 7) === month;
+    return `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div>${sent ? `<div><span class="tag ok">✓ отправлено ${fmtDate(c.mailed)}</span></div>` : ''}</div><button class="btn-sm ${sent ? '' : 'btn-acc'} btn-ch" data-mail="${c.id}">${chIcon(c)}${sent ? 'Ещё раз' : 'Отправить'}</button></div>`;
+  });
+  $('#form').innerHTML = `${BACK}<h2>Рассылка</h2><div class="mut">Бартеру, кафе и отелям раз в месяц CRM напомнит в «Отправить сегодня». Текст: «Настройки» → «Рассылка раз в месяц».</div>
+    <div class="chips" style="margin:0">${CLIENT_GROUPS.map(g => `<button type="button" class="chip ${g === mailGroup ? 'on' : ''}" data-mg="${g}">${g}</button>`).join('')}</div>
+    <div class="list">${list(rows, 'В этой группе пока никого с ником или номером')}</div>`;
+  $('#form').onsubmit = e => e.preventDefault();
+  sheet.open();
+}
+// Клиенты списком: строки «ник», «@ник», «ссылка» или «Имя @ник» (для WhatsApp «Имя +995…»)
+function parseClientLine(line, source) {
+  line = line.trim();
+  const tok = line.match(/https?:\/\/\S+|@\S+/)?.[0] || (source === 'WhatsApp' ? line.match(/\+?\d[\d\s()-]{5,}\d/)?.[0] : !/\s/.test(line) && line);
+  const handle = tok ? parseHandle(source, tok) : '';
+  const name = (tok ? line.replace(tok, '') : line).replace(/[,;|–-]+\s*$/, '').trim() || handle;
+  return name ? { name, handle } : null;
+}
+function importClients() {
+  openForm('Клиенты списком', [
+    ['info', 'По одному в строке: ник, @ник, ссылка на профиль или «Имя @ник». Кто уже есть в базе, не задвоится.'],
+    ['source', 'Где общаемся', 'seg', CHANNELS], ['group', 'Группа', 'seg', CLIENT_GROUPS], ['tone', 'Обращение', 'seg', ['на вы', 'на ты']],
+    ['list', 'Список', 'textarea', 10],
+  ], { source: 'Instagram', group: 'Клиент', tone: 'на вы' }, d => {
+    const lines = (d.list || '').split('\n').map(l => parseClientLine(l, d.source)).filter(Boolean);
+    if (!lines.length) return alert('Вставьте хотя бы один ник'), false;
+    let added = 0, had = 0;
+    for (const { name, handle } of lines) {
+      const h = handle.toLowerCase();
+      if (db.clients.some(x => h ? x.source === d.source && String(handleOf(x)).toLowerCase() === h : x.name.toLowerCase() === name.toLowerCase())) { had++; continue; }
+      const c = { id: uid(), created: day(), name, notes: '', tone: d.tone, group: d.group };
+      setContact(c, d.source, handle); db.clients.push(c); added++;
+    }
+    return `Добавлено: ${added}${had ? `, уже были: ${had}` : ''}`;
+  });
 }
 
 // ===== Формы =====
@@ -512,8 +566,9 @@ function openForm(title, fields, obj, onSave, onDel, top = '') {
       data.date = d; data.time = tm === '00:00' ? '' : tm; // 00:00 значит «время не указано»
     }
     snap();
-    if (onSave(data) === false) return; // валидация не прошла — форму не закрываем
-    save(); sheet.close(); render(); undoToast('Сохранено');
+    const res = onSave(data);
+    if (res === false) return; // валидация не прошла — форму не закрываем
+    save(); sheet.close(); render(); undoToast(typeof res === 'string' ? res : 'Сохранено');
   };
   sheet.open();
 }
@@ -541,16 +596,18 @@ function attachPackages(f) {
 function newShoot() {
   const pk = packages().map(p => p.name);
   openForm('Запись на фотосессию', [
+    ['group', 'Куда', 'seg', GROUPS],
     ['person', 'Имя клиента', 'text'],
     ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или ссылка', 'handle'],
     ['tone', 'Обращение', 'seg', ['на вы', 'на ты']],
+    ['birthday', 'День рождения (если знаете; год можно любой)', 'date'],
     ['date', 'Дата и время', 'datetime'],
     ...(pk.length ? [['pkg', 'Пакет', 'seg', pk]] : []),
     ['category', 'Вид съёмки', 'seg', CATEGORIES], ['price', `Стоимость, ${CUR}`, 'number'],
     ['notes', 'Заметки', 'textarea', 2],
-  ], { source: 'Instagram', tone: 'на вы' }, d => {
+  ], { group: 'Съёмка впереди', source: 'Instagram', tone: 'на вы' }, d => {
     if (!d.person.trim()) return alert('Укажите имя клиента'), false;
-    if (!d.date) return alert('Укажите дату и время съёмки'), false;
+    if (!d.date && d.group === 'Съёмка впереди') return alert('Укажите дату и время съёмки'), false;
     // Повторный клиент: тот же ник/номер в том же канале, иначе то же имя
     const h = parseHandle(d.source, d.handle).toLowerCase();
     let c = h && db.clients.find(x => x.source === d.source && String(handleOf(x)).toLowerCase() === h)
@@ -558,7 +615,10 @@ function newShoot() {
     if (!c) { c = { id: uid(), created: day(), name: d.person.trim(), notes: '' }; db.clients.push(c); }
     setContact(c, d.source, d.handle || handleOf(c));
     c.tone = d.tone || c.tone || 'на вы';
-    const o = { id: uid(), clientId: c.id, category: d.category || '', date: d.date, time: d.time, package: d.pkg || '', price: d.price, notes: d.notes, sent: {}, created: day() };
+    if (d.birthday) c.birthday = d.birthday;
+    if (d.group !== 'Съёмка впереди') c.group = d.group; else c.group ||= 'Клиент';
+    if (!d.date) return `Добавлено в «${d.group}»`; // без даты — только контакт, без съёмки
+    const o = { id: uid(), clientId: c.id, group: d.group, category: d.category || '', date: d.date, time: d.time, package: d.pkg || '', price: d.price, notes: d.notes, sent: {}, created: day() };
     db.orders.push(o);
     setTimeout(() => savedSheet(o), 50);
   });
@@ -617,12 +677,13 @@ function editClient(c) {
   openForm(isNew ? 'Новый клиент' : c.name, [
     ...(hist.length ? [['info', `${isRepeat(c) ? 'Повторный клиент' : 'Новый клиент'}, съёмок: ${hist.length}\n${hist.join('\n')}`]] : []),
     ['person', 'Имя', 'text'], ['source', 'Где общаемся', 'seg', CHANNELS], ['handle', 'Ник или ссылка', 'handle'],
+    ['group', 'Группа', 'seg', CLIENT_GROUPS],
     ['tone', 'Обращение', 'seg', ['на вы', 'на ты']],
     ['birthday', 'День рождения (если знаете; год можно любой)', 'date'],
     ['notes', 'Заметки (что любит, пожелания)', 'textarea', 3],
-  ], { ...c, person: c.name, tone: c.tone || 'на вы' }, d => {
+  ], { ...c, person: c.name, tone: c.tone || 'на вы', group: groupOf(c) }, d => {
     if (!d.person.trim()) return alert('Укажите имя'), false;
-    c.name = d.person.trim(); c.notes = d.notes; c.birthday = d.birthday; c.tone = d.tone || 'на вы'; setContact(c, d.source, d.handle);
+    c.name = d.person.trim(); c.notes = d.notes; c.birthday = d.birthday; c.tone = d.tone || 'на вы'; c.group = d.group || 'Клиент'; setContact(c, d.source, d.handle);
     if (isNew) db.clients.push(Object.assign(c, { id: uid(), created: day() }));
   }, isNew ? null : () => {
     if (ordersOf(c.id).length && !confirm('У клиента есть съёмки, они тоже удалятся. Продолжить?')) return;
@@ -682,6 +743,9 @@ let tab = 'home', shootFilter = 'Впереди', clientFilter = 'Все', query
 let queueCache = { items: [], holidays: [] };
 const list = (rows, empty) => rows.length ? rows.join('') : `<div class="empty">${empty}</div>`;
 let homeLists = { qRows: [], rRows: [] };
+// Какие блоки главной раскрыты (по умолчанию свёрнуты, чтобы не занимать экран)
+const homeOpen = {};
+document.addEventListener('toggle', e => { const k = e.target.dataset?.fold; if (k) homeOpen[k] = e.target.open; }, true);
 // «Пора напомнить о себе»: давно не снимались, нет будущих съёмок и недавно не писали
 function remindList() {
   const t = day();
@@ -696,7 +760,7 @@ function shootRow(o, btns = '') {
     <div class="main" data-shoot="${o.id}"><div class="t">${esc(c.name)}</div>
     <div class="handle">${esc(contactLine(c))}</div>
     <div>${fmtDate(o.date)}${o.time ? ` <span class="time">${esc(o.time)}</span>` : ''}${o.place ? ' · ' + esc(o.place) : ''}</div>
-    <div>${o.category ? `<span class="tag ${o.category === 'Сертификат' ? 'cert' : ''}">${esc(o.category)}</span>` : ''}<span class="tag ${cls}">${esc(st)}</span></div></div>
+    <div>${o.group && o.group !== 'Съёмка впереди' ? `<span class="tag">${esc(o.group)}</span>` : ''}${o.category ? `<span class="tag ${o.category === 'Сертификат' ? 'cert' : ''}">${esc(o.category)}</span>` : ''}<span class="tag ${cls}">${esc(st)}</span></div></div>
     ${btns ? `<div class="btns">${btns}</div>` : ''}</div>`;
 }
 function parseLinks(text) {
@@ -714,24 +778,25 @@ const VIEWS = {
   home() {
     const t = day();
     queueCache = queue();
-    const { items, holidays } = queueCache;
-    const upcoming = db.orders.filter(o => o.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 10);
+    const { items, holidays, mailLeft } = queueCache;
+    const upcoming = db.orders.filter(o => onHome(o) && o.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 10);
     const remind = remindList();
     // Ждут фото: съёмка прошла (сегодняшняя ещё в «Съёмках впереди»), ссылки на галерею нет; сначала самые давние
-    const waiting = db.orders.filter(o => o.date && o.date < t && !o.galleryUrl).sort((a, b) => a.date.localeCompare(b.date));
+    const waiting = db.orders.filter(o => onHome(o) && o.date && o.date < t && !o.galleryUrl).sort((a, b) => a.date.localeCompare(b.date));
     const qRows = [
+      ...(mailLeft ? [`<div class="row"><div class="avatar">📣</div><div class="main" data-act="mailing"><div class="t">Рассылка за ${new Date().toLocaleDateString('ru-RU', { month: 'long' })}</div><div class="mut">бартер, кафе, отели: осталось ${mailLeft}</div></div><button class="btn-acc btn-sm" data-act="mailing">Открыть</button></div>`] : []),
       ...items.map((q, i) => `<div class="row"><div class="avatar ${q.cert ? 'cert' : q.o ? color(q.o) : ''}">${esc(initials(q.who.name))}</div><div class="main" data-q="${i}"><div class="t">${esc(q.who.name || '')}</div><div class="handle">${esc(contactLine(q.who))}</div><div class="mut">${esc(q.title)}, ${esc(q.sub)}</div></div><button class="btn-acc btn-sm" data-q="${i}">Отправить</button></div>`),
       ...holidays.map(h => `<div class="row"><div class="avatar cert">🎁</div><div class="main"><div class="t">${esc(h.name)} через ${h.days} дн.</div><div class="mut">предложить сертификат, осталось ${h.left.length}</div>
         <details><summary>Кому отправить</summary>${h.left.map(c => `<div class="row"><div class="main"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div></div><button class="btn-sm btn-acc" data-hol="${h.date}|${c.id}">Отправить</button></div>`).join('')}</details></div></div>`),
     ];
     homeLists = { qRows, rRows: remind.map(c => `<div class="row"><div class="avatar">${esc(initials(c.name))}</div><div class="main" data-client="${c.id}"><div class="t">${esc(c.name)}</div><div class="handle">${esc(contactLine(c))}</div><div class="mut">последняя съёмка ${fmtDate(lastShoot(c))}</div></div><button class="btn-sm btn-acc btn-ch" data-comeback="${c.id}">${chIcon(c)}Написать</button></div>`) };
-    const peekQ = [...items.map(q => q.who.name), ...holidays.map(h => h.name)].filter(Boolean).join(', ');
+    const peekQ = [...(mailLeft ? ['Рассылка'] : []), ...items.map(q => q.who.name), ...holidays.map(h => h.name)].filter(Boolean).join(', ');
     return `<button class="btn-go btn-big" data-act="new-shoot" style="margin-bottom:16px">＋ Запись на фотосессию</button>
       <div class="stack">
-        <div class="card"><h3>Съёмки впереди <span>${upcoming.length}</span></h3>${list(upcoming.map(o => shootRow(o, o.date === t ? `<button class="btn-sm" data-onsite="${o.id}">Я на месте</button>` : '')), 'Пока ничего не запланировано')}</div>
-        ${waiting.length ? `<div class="card"><h3>Ждут фото <span>${waiting.length}</span></h3>${list(waiting.map(o => shootRow(o, `<button class="btn-sm btn-acc" data-give="${o.id}">Выдать фото</button>`)))}</div>` : ''}
+        <details class="card fold" data-fold="up"${homeOpen.up ? ' open' : ''}><summary><h3>Съёмки впереди <span>${upcoming.length}</span></h3></summary>${list(upcoming.map(o => shootRow(o, o.date === t ? `<button class="btn-sm" data-onsite="${o.id}">Я на месте</button>` : '')), 'Пока ничего не запланировано')}</details>
+        ${waiting.length ? `<details class="card fold" data-fold="wait"${homeOpen.wait ? ' open' : ''}><summary><h3>Ждут фото <span>${waiting.length}</span></h3></summary>${list(waiting.map(o => shootRow(o, `<button class="btn-sm btn-acc" data-give="${o.id}">Выдать фото</button>`)))}</details>` : ''}
         <div class="tiles">
-          <div class="card tile" data-act="show-queue"><h3>Отправить сегодня</h3><div class="n">${items.length + holidays.length}</div><div class="peek">${esc(peekQ) || 'нечего ✨'}</div></div>
+          <div class="card tile" data-act="show-queue"><h3>Отправить сегодня</h3><div class="n">${items.length + holidays.length + (mailLeft ? 1 : 0)}</div><div class="peek">${esc(peekQ) || 'нечего ✨'}</div></div>
           <div class="card tile" data-act="show-remind"><h3>Напомнить о себе</h3><div class="n">${remind.length}</div><div class="peek">${esc(remind.map(c => c.name).join(', ')) || 'все на связи'}</div></div>
         </div>
         <div class="card links"><h3>Мои ссылки <button class="btn-sm" data-act="add-link">＋ Добавить</button></h3>${linksGroup('Персональные ссылки', db.settings.links.my)}${linksGroup('Мои продукты', db.settings.links.products)}</div>
@@ -749,15 +814,16 @@ const VIEWS = {
   },
   clients() {
     const q = query.toLowerCase();
-    const rows = db.clients.filter(c => (clientFilter === 'Все' || (clientFilter === 'Новые') !== isRepeat(c)) &&
+    const rows = db.clients.filter(c => (clientFilter === 'Все' || (CLIENT_GROUPS.includes(clientFilter) ? groupOf(c) === clientFilter : (clientFilter === 'Новые') !== isRepeat(c))) &&
       (!q || [c.name, c.ig, c.tg, c.wa, c.notes].join(' ').toLowerCase().includes(q)))
       // по алфавиту: сначала русские имена, английские — внизу
       .sort((a, b) => /^[a-z]/i.test(a.name.trim()) - /^[a-z]/i.test(b.name.trim()) || a.name.localeCompare(b.name, 'ru'));
-    return `<div class="page-title"><h1>Клиенты</h1><button class="btn-sm" data-act="new-client">＋ Клиент</button></div>
+    return `<div class="page-title"><h1>Клиенты</h1></div>
+      <div class="quick"><button class="btn-sm" data-act="new-client">＋ Клиент</button><button class="btn-sm" data-act="import-clients">＋ Списком</button><button class="btn-sm btn-acc" data-act="mailing">📣 Рассылка</button></div>
       <div class="toolbar"><input id="q" placeholder="Поиск: имя, ник, телефон" autocomplete="off" value="${esc(query)}"></div>
-      <div class="chips">${['Все', 'Новые', 'Повторные'].map(k => `<button class="chip ${k === clientFilter ? 'on' : ''}" data-cf="${k}">${k}</button>`).join('')}</div>
+      <div class="chips">${['Все', 'Новые', 'Повторные', ...CLIENT_GROUPS].map(k => `<button class="chip ${k === clientFilter ? 'on' : ''}" data-cf="${k}">${k}</button>`).join('')}</div>
       <div class="card list">${list(rows.map(c => { const os = ordersOf(c.id); return `<div class="row"><div class="avatar">${esc(initials(c.name))}</div>
-        <div class="main" data-client="${c.id}"><div class="t">${esc(c.name)} <span class="tag ${isRepeat(c) ? 'ok' : ''}">${isRepeat(c) ? 'повторный' : 'новый'}</span></div>
+        <div class="main" data-client="${c.id}"><div class="t">${esc(c.name)} <span class="tag ${isRepeat(c) ? 'ok' : ''}">${isRepeat(c) ? 'повторный' : 'новый'}</span>${groupOf(c) !== 'Клиент' ? `<span class="tag">${esc(groupOf(c))}</span>` : ''}</div>
         <div class="handle">${esc(contactLine(c))}</div><div class="mut">съёмок ${os.length}, ${money(os.reduce((s, o) => s + (+o.price || 0), 0))}${c.birthday ? ' · 🎂 ' + c.birthday.slice(8, 10) + '.' + c.birthday.slice(5, 7) : ''}</div></div>
         ${handleOf(c) ? `<button class="btn-sm btn-ch" data-chat="${c.id}" title="Написать в ${esc(c.source)}">${chIcon(c)}Написать</button>` : ''}</div>`; }), 'Никого не найдено')}</div>`;
   },
@@ -830,7 +896,7 @@ function render() {
 
 // ===== События (делегирование) =====
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-expire],[data-chat],[data-onsite],[data-comeback],[data-copy],[data-back]');
+  const el = e.target.closest('[data-tab],[data-act],[data-shoot],[data-client],[data-cert],[data-sf],[data-cf],[data-period],[data-q],[data-hol],[data-give],[data-expire],[data-chat],[data-onsite],[data-comeback],[data-copy],[data-back],[data-mail],[data-mg]');
   if (!el || e.target.closest('summary') || (e.target.closest('a') && !el.dataset.copy)) return;
   const d = el.dataset;
   if (d.back !== undefined) sheet.close();
@@ -860,6 +926,10 @@ document.addEventListener('click', e => {
   else if (d.act === 'add-tpl') { collectSettings(); db.settings.customTemplates.push({ id: uid(), title: '', text: '' }); save(); render(); document.querySelector(`[data-ctitle="${db.settings.customTemplates.length - 1}"]`)?.scrollIntoView({ block: 'center' }); }
   else if (d.act === 'del-tpl') { if (confirm('Удалить шаблон?')) { collectSettings(); snap(); db.settings.customTemplates.splice(+d.i, 1); save(); render(); undoToast('Шаблон удалён'); } }
   else if (d.act === 'new-client') editClient();
+  else if (d.act === 'import-clients') importClients();
+  else if (d.act === 'mailing') mailingScreen();
+  else if (d.mg) { mailGroup = d.mg; mailingScreen(); }
+  else if (d.mail) { const c = client(d.mail); sendSheet('Рассылка', c, db.settings.templates.monthly, () => { c.mailed = day(); setTimeout(mailingScreen); }); }
   else if (d.act === 'new-cert') editCert();
   else if (d.act === 'retry' && dirty) save();
   else if (d.act === 'save-settings') { collectSettings(); save(); toast('Настройки сохранены'); }
