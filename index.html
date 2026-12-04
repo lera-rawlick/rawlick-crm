@@ -35,6 +35,9 @@ button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
 textarea{resize:vertical}
+/* iPhone: родное поле даты шире экрана и вылезает за край — сбрасываем его оформление и ширину */
+input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:48px;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
 
 /* Шапка: аватар на красном + название; вкладки сверху на Маке и внизу на телефоне */
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
@@ -185,7 +188,8 @@ const CATEGORIES = ['Индивидуальная женская', 'Индиви
 // Канал — где общаемся с клиентом; через него же уходят сообщения
 const CHANNELS = ['Instagram', 'Telegram', 'WhatsApp'];
 // Статус съёмки ставит Лера в анкете; на главную идут «Впереди» (с датой) и «Ждут фото»
-const STAGES = ['Впереди', 'Ждут фото', 'Выданы'];
+// «Не договорились» — дата и время неизвестны: в базе есть, на главной нет
+const STAGES = ['Впереди', 'Не договорились', 'Ждут фото', 'Выданы'];
 const CLIENT_GROUPS = ['Клиент', 'Бартер', 'Сертификат', 'Кафе', 'Отель'];
 const PEOPLE = ['Славяне', 'Грузины'];
 const MAIL_GROUPS = ['Бартер', 'Кафе', 'Отель']; // им рассылка раз в месяц с напоминанием
@@ -205,7 +209,7 @@ const GALLERY_WARN_DAYS = 3;  // «галерея закроется» — за 
 const CERT_WARN_DAYS = 14;    // напоминание о сертификате — за столько дней до конца
 const HOLIDAY_DAYS = 7;       // предложение сертификатов — за столько дней до праздника
 const NEW_YEAR_DAYS = 14;     // а к Новому году (31.12) — раньше
-const APP_VERSION = '04.12 · статус в анкете, славяне/грузины, рассылка у клиента'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
+const APP_VERSION = '04.12 · «Не договорились», поле даты'; // видна внизу «Настроек»; по ней же работает автообновление (checkUpdate)
 const KEY = 'rawlick-crm-v1'; // localStorage: резервная копия последнего состояния на этом устройстве
 
 // Шаблоны по умолчанию (пропущены через Humanizer: без длинных тире и канцелярита); правятся в «Настройках».
@@ -374,6 +378,7 @@ function parseHandle(source, v) {
 // Статус съёмки и его цвет: жёлтый — впереди, зелёный — фото выданы, фиолетовый — сертификат
 function status(o) {
   const t = day();
+  if (!o.galleryUrl && o.stage === 'Не договорились') return ['Не договорились', 'none'];
   if (!o.galleryUrl && o.stage === 'Выданы') return ['Фото выданы', 'ok'];
   if (!o.galleryUrl && o.stage === 'Ждут фото') return ['Ждёт выдачи фото', 'warn'];
   if (!o.date || o.date > t) return ['Впереди', 'up'];
@@ -473,7 +478,7 @@ function queue() {
   const t = day(), T = db.settings.templates, items = [];
   for (const o of db.orders) {
     const c = client(o.clientId), v = orderVars(o);
-    if (o.date === t && !o.sent.remind) items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня в ${o.time || '?'}`, tpl: T.remind, done: () => (o.sent.remind = t), o, vars: v });
+    if (o.date === t && !o.sent.remind && status(o)[1] === 'up') items.push({ title: 'Напомнить о съёмке', who: c, sub: `сегодня в ${o.time || '?'}`, tpl: T.remind, done: () => (o.sent.remind = t), o, vars: v });
     if (o.galleryUrl && !o.sent.gallery) items.push({ title: 'Отправить фото', who: c, sub: `галерея до ${fmtDate(o.galleryUntil)}`, tpl: T.gallery, done: () => (o.sent.gallery = t), o, vars: v });
     if (o.galleryUrl && o.galleryUntil && !o.sent.expiring) {
       const left = daysBetween(t, o.galleryUntil);
@@ -832,7 +837,7 @@ const VIEWS = {
   },
   shoots() {
     const t = day();
-    const F = { 'Впереди': o => status(o)[1] === 'up', 'Ждут фото': o => status(o)[1] === 'warn', 'Выданы': o => status(o)[1] === 'ok', 'Все': () => true };
+    const F = { 'Впереди': o => status(o)[1] === 'up', 'Не договорились': o => status(o)[1] === 'none', 'Ждут фото': o => status(o)[1] === 'warn', 'Выданы': o => status(o)[1] === 'ok', 'Все': () => true };
     const rows = db.orders.filter(F[shootFilter]).sort((a, b) => shootFilter === 'Впереди' ? (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) : (b.date || '').localeCompare(a.date || ''));
     return `<div class="page-title"><h1>Съёмки</h1><button class="btn-acc btn-sm" data-act="new-shoot">＋ Запись</button></div>
       <div class="chips">${Object.keys(F).map(k => `<button class="chip ${k === shootFilter ? 'on' : ''}" data-sf="${k}">${k}</button>`).join('')}</div>${legend}
